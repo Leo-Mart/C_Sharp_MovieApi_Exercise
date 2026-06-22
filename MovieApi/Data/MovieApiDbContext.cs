@@ -7,6 +7,7 @@ public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : Db
     public DbSet<Actor> Actors { get; set; }
     public DbSet<Genre> Genres { get; set; }
     public DbSet<MovieDetails> MovieDetails { get; set; }
+    public DbSet<Review> Reviews { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
