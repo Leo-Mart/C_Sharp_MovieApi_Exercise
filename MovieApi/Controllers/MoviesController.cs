@@ -79,13 +79,11 @@ namespace MovieApi.Controllers
             var movieToSave = movie.ToMovieFromCreateDto();
             foreach (var actorId in movie.ActorIds)
             {
-                Console.WriteLine("ACTORID: " + actorId);
                 var actor = await _context.Actors.Where(a => a.Id == Guid.Parse(actorId)).FirstOrDefaultAsync();
                 if (actor == null)
                 {
                     return NotFound("Actor not found in databse, add the actor first!");
                 }
-                Console.WriteLine("ACTORNAME " + actor.Name);
                 
                 movieToSave.Actors.Add(actor);
             }
@@ -100,15 +98,13 @@ namespace MovieApi.Controllers
                 }
                 movieToSave.Genres.Add(genre);
             }
-            Console.WriteLine(movieToSave.Actors.Count);
-            Console.WriteLine(movieToSave.Genres.Count);
-            _context.MovieDetails.Add(movieToSave.MovieDetails);
-            _context.Movie.Add(movieToSave);
+            await _context.MovieDetails.AddAsync(movieToSave.MovieDetails);
+            await _context.Movie.AddAsync(movieToSave);
             await _context.SaveChangesAsync();
 
             return CreatedAtAction("GetMovie", new { id = movieToSave.Id }, movie);
-        }
-
+        } 
+        
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteMovie(Guid id)
         {
