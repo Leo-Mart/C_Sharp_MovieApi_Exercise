@@ -65,27 +65,20 @@ namespace MovieApi.Controllers
             return movie;
         }
 
-        [HttpPut]
+        [HttpPut("{id}")]
         public async Task<IActionResult> PutActor(Guid id, ActorCreateDto actor)
         {
-            _context.Entry(actor.FromCreateDtoToActor()).State = EntityState.Modified;
+            var actorFromDb = await _context.Actors.FirstOrDefaultAsync(a => a.Id == id);
 
-            try
+            if (actorFromDb == null)
             {
-                await _context.SaveChangesAsync();
+                return NotFound();
             }
-            catch (DbUpdateConcurrencyException)
-            {
 
-                if (!ActorExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
+            actorFromDb.Name = actor.Name;
+            actorFromDb.BirthYear = actor.BirthYear;
+
+            await _context.SaveChangesAsync();
 
             return NoContent();
         }

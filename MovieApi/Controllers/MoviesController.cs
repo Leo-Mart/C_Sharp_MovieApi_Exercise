@@ -13,9 +13,9 @@ namespace MovieApi.Controllers
         private readonly MovieApiDbContext _context = context;
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Movie>>> GetMovie()
+        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovie()
         {
-            return await _context.Movie.ToListAsync();
+            return await _context.Movie.Select(m => m.ToDtoFromMovie()).ToListAsync();
         }
 
         [HttpGet("{id}")]
@@ -45,30 +45,20 @@ namespace MovieApi.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutMovie(Guid id, Movie movie)
+        public async Task<IActionResult> PutMovie(Guid id, MovieUpdateDto movie)
         {
-            if (id != movie.Id)
+            var movieFromDb = await _context.Movie.FirstOrDefaultAsync(a => a.Id == id);
+
+            if (movieFromDb == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
-            _context.Entry(movie).State = EntityState.Modified;
+            movieFromDb.Title = movie.Title;
+            movieFromDb.Year = movie.Year;
+            movieFromDb.Duration = movie.Duration;
 
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!MovieExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
+            await _context.SaveChangesAsync();
 
             return NoContent();
         }

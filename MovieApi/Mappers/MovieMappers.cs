@@ -31,5 +31,15 @@ namespace MovieApi.Mappers
 
             };
         }
+
+        public static MovieDto ToDtoFromMovie(this Movie movie)
+        {
+            return new MovieDto
+            {
+                Title = movie.Title,
+                Year = movie.Year,
+                Duration = movie.Duration
+            };
+        }
     }
 }
