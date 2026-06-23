@@ -34,7 +34,14 @@ namespace MovieApi.Controllers
         [HttpGet("{id}/details")]
         public async Task<ActionResult<MovieDetailDto>> GetMovieDetails(Guid id)
         {
-            var movie = await _context.Movie.Include(r => r.Reviews).Include(a => a.Actors).Include(g => g.Genres).Include(r => r.Reviews).Include(m => m.MovieDetails).Where(m => m.Id == id).FirstOrDefaultAsync();
+            var movie = await _context.Movie
+                    .Include(r => r.Reviews)
+                    .Include(a => a.Actors)
+                    .Include(g => g.Genres)
+                    .Include(r => r.Reviews)
+                    .Include(m => m.MovieDetails)
+                    .Where(m => m.Id == id)
+                    .FirstOrDefaultAsync();
 
             if (movie == null)
             {
