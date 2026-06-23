@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using MovieApi.Interfaces;
 using MovieApi.Models;
 
-public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : DbContext(options)
+public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : DbContext(options), IMovieApiDbContext
 {
   public DbSet<Movie> Movie { get; set; } = default!;
     public DbSet<Actor> Actors { get; set; }

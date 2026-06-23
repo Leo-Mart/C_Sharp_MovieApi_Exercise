@@ -2,6 +2,8 @@
 using Scalar.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using MovieApi.Interfaces;
+using MovieApi.Services;
 
 namespace MovieApi;
 
@@ -21,6 +23,8 @@ public class Program
         });
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
+        builder.Services.AddScoped<IMovieApiDbContext, MovieApiDbContext>();
+        builder.Services.AddScoped<IMovieService, MovieService>();
 
         var app = builder.Build();
 
