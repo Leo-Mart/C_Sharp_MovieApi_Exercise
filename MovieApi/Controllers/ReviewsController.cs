@@ -13,10 +13,15 @@ namespace MovieApi.Controllers
     {
         private readonly IServiceManager _serviceManager = serviceManager;
         private readonly ILogger _logger = logger;
+        const int maxPageSize = 100;
 
         [HttpGet("/api/movies/{movieId}/reviews")]
-        public async Task<ActionResult<IEnumerable<Review>>> GetReviews(Guid movieId, int pageNumber = 1, int pageSize = 10)
+        public async Task<ActionResult<IEnumerable<Review>>> GetReviews(Guid movieId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
         {
+            if (pageSize > maxPageSize)
+            {
+                pageSize = maxPageSize;
+            }
             var (reviews, paginationMetaData) = await _serviceManager.ReviewService.GetReviewsForMovie(movieId, pageNumber, pageSize);
             Response.Headers.Append("X-Pagination", JsonSerializer.Serialize(paginationMetaData));
             return Ok(reviews);

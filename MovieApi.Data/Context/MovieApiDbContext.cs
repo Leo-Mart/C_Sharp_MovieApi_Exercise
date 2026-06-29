@@ -31,7 +31,14 @@ public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : Db
                 Id = Guid.Parse("faab6ed1-8075-4583-8a99-d6601892cb96"),
                 Name = "Cyberpunk",
                 Description = "A cyberpunk movie"
+            },
+            new Genre
+            {
+                Id = Guid.Parse("037e89c4-d002-4e6a-affd-42bc42082c56"),
+                Name = "Documentary",
+                Description = "A Documentary"
             }
+            
         );
 
         modelBuilder.Entity<Actor>().HasData(

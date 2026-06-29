@@ -1,5 +1,6 @@
 
 using System.Text.Json;
+using Humanizer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.Core.DTOs;
@@ -15,10 +16,15 @@ namespace MovieApi.Controllers
     {
         private readonly IServiceManager _serviceManager = serviceManager;
         private readonly ILogger _logger = logger;
+        const int maxPageSize = 100;
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Actor>>> GetActors(int pageNumber = 1, int pageSize = 10)
+        public async Task<ActionResult<IEnumerable<Actor>>> GetActors([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
         {
+            if (pageSize > maxPageSize)
+            {
+                pageSize = maxPageSize;
+            }
             var (actors, paginationMetaData) = await _serviceManager.ActorService.GetAllActors(pageNumber, pageSize);
             Response.Headers.Append("X-Pagination", JsonSerializer.Serialize(paginationMetaData));
             return Ok(actors);

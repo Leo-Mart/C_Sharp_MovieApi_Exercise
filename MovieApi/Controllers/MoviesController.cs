@@ -14,10 +14,15 @@ namespace MovieApi.Controllers
     {
         private readonly IServiceManager _serviceManager = serviceManager;
         private readonly ILogger _logger = logger;
+        const int maxPageSize = 100;
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(int pageNumber = 1, int pageSize = 10)
+        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
         {
+            if (pageSize > maxPageSize)
+            {
+                pageSize = maxPageSize;
+            }
             var (movies, paginationMetaData) = await _serviceManager.MovieService.GetAllMovies(pageNumber, pageSize);
             Response.Headers.Append("X-Pagination", JsonSerializer.Serialize(paginationMetaData));
             return Ok(movies);
@@ -60,6 +65,11 @@ namespace MovieApi.Controllers
         [HttpPost]
         public async Task<ActionResult<Movie>> PostMovie(MovieCreateDto movie)
         {
+
+            if (movie.GenreIds.Count == 0)
+            {
+                return BadRequest("A movie requires genres at creation.");
+            }
             var savedMovie = await _serviceManager.MovieService.AddNewMovie(movie);
 
             if (savedMovie == null)
