@@ -1,0 +1,71 @@
+using MovieApi.Core.DomainContracts;
+using MovieApi.Core.DTOs;
+using MovieApi.Core.Models;
+using MovieApi.Data.Mappers;
+using MovieApi.Services.Contracts;
+
+namespace MovieApi.Services.Services
+{
+    public class ActorService(IUnitOfWork uow) : IActorService
+    {
+        private readonly IUnitOfWork _uow = uow;
+        public async Task<Movie?> AddActorToMovie(Guid movieId, Guid actorId)
+        {
+            var movie = await _uow.Movies.GetMovieByIdAsync(movieId);
+
+            if (movie == null)
+            {
+                return null;
+            }
+
+            var actor = await _uow.Actors.GetActorByIdAsync(actorId);
+
+            if (actor == null)
+            {
+                return null;
+            }
+
+            await _uow.Actors.AddActorToMovieAsync(movie, actor);
+            await _uow.CompleteAsync();
+
+            return movie;
+        }
+
+        public async Task<Actor?> AddNewActor(ActorCreateDto actor)
+        {
+            var actorToSave = actor.FromCreateDtoToActor();
+            var savedActor = await _uow.Actors.AddNewActorAsync(actorToSave);
+            await _uow.CompleteAsync();
+
+            return savedActor;
+        }
+
+        public async Task<Actor?> GetActorById(Guid id)
+        {
+            var actor = await _uow.Actors.GetActorByIdAsync(id);
+            if (actor == null)
+            {
+                return null;
+            }
+            return actor;
+        }
+
+        public async Task<IEnumerable<Actor>> GetAllActors()
+        {
+            return await _uow.Actors.GetAllActorsAsync();
+        }
+
+        public async Task<Actor?> UpdateActor(Guid actorId, ActorCreateDto actorCreateDto)
+        {
+            var actorFromDb = await _uow.Actors.GetActorByIdAsync(actorId);
+            if (actorFromDb == null)
+            {
+                return null;
+            }
+
+            var updateActor = await _uow.Actors.UpdateActorAsync(actorCreateDto, actorFromDb);
+            await _uow.CompleteAsync();
+            return updateActor;
+        }
+    }
+}

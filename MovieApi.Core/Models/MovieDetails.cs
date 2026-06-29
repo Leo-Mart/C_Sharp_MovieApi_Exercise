@@ -13,6 +13,6 @@ namespace MovieApi.Core.Models
         public string Language {get;set;} = string.Empty;
         public int Budget {get;set;}
         public Guid MovieId {get;set;}
-        public MovieEntity Movie {get;set;} = null!;
+        public Movie Movie {get;set;} = null!;
     }
 }

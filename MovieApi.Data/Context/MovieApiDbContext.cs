@@ -5,7 +5,7 @@ using MovieApi.Core.Models;
 namespace MovieApi.Data.Context;
 public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : DbContext(options), IMovieApiDbContext
 {
-  public DbSet<MovieEntity> Movie { get; set; } = default!;
+  public DbSet<Movie> Movie { get; set; } = default!;
     public DbSet<Actor> Actors { get; set; }
     public DbSet<Genre> Genres { get; set; }
     public DbSet<MovieDetails> MovieDetails { get; set; }
@@ -94,21 +94,21 @@ public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : Db
                 MovieId = Guid.Parse("4579536e-a102-4646-b2a2-4c2bb744936e")
             }
         );
-        modelBuilder.Entity<MovieEntity>().HasData(
-            new MovieEntity
+        modelBuilder.Entity<Movie>().HasData(
+            new Movie
             {
                 Id = Guid.Parse("0e6912ac-43e1-4890-a640-52b092f2ae4f"),
                 Title = "The Lord of the Rings: Fellowship of the Ring",
                 Year = "2001",
                 Duration = 178,
             },
-            new MovieEntity
+            new Movie
             {
                 Id = Guid.Parse("af769cd4-0245-49e6-8254-edc054f33122"),
                 Title = "The Lord of the Rings: Two Towers",
                 Year = "2002",
                 Duration = 179,
-            }, new MovieEntity
+            }, new Movie
             {
                 Id = Guid.Parse("4579536e-a102-4646-b2a2-4c2bb744936e"),
                 Title = "The Matrix",
@@ -144,7 +144,7 @@ public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : Db
             }
         );
 
-        modelBuilder.Entity<MovieEntity>()
+        modelBuilder.Entity<Movie>()
             .HasMany(m => m.Actors)
             .WithMany(a => a.Movies)
             .UsingEntity(e => e.HasData(
@@ -157,8 +157,22 @@ public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : Db
                 new { MoviesId = Guid.Parse("4579536e-a102-4646-b2a2-4c2bb744936e"), ActorsId = Guid.Parse("369180e9-b1b3-4013-bfb6-a077b4811c47") },
                 new { MoviesId = Guid.Parse("4579536e-a102-4646-b2a2-4c2bb744936e"), ActorsId = Guid.Parse("d0ecbd4d-90ea-4bf2-b6a1-9f9cdc2d28f6") }
             ));
+        //  modelBuilder.Entity<MovieEntity>()
+        //     .HasMany(m => m.Actors)
+        //     .WithMany(a => a.Movies)
+        //     .UsingEntity<Dictionary<string, object>>("ActorMovie"
+        //     ).HasData(
+        //         new { MoviesId = Guid.Parse("0e6912ac-43e1-4890-a640-52b092f2ae4f"), ActorsId = Guid.Parse("252eb2ae-8204-404d-8a0e-223539403a56") },
+        //         new { MoviesId = Guid.Parse("0e6912ac-43e1-4890-a640-52b092f2ae4f"), ActorsId = Guid.Parse("f919f010-152e-4940-98f3-c9d3e2c17847") },
+        //         new { MoviesId = Guid.Parse("0e6912ac-43e1-4890-a640-52b092f2ae4f"), ActorsId = Guid.Parse("ff3e7149-babc-4009-ba63-f7518597e4e4") },
+        //         new { MoviesId = Guid.Parse("af769cd4-0245-49e6-8254-edc054f33122"), ActorsId = Guid.Parse("252eb2ae-8204-404d-8a0e-223539403a56") },
+        //         new { MoviesId = Guid.Parse("af769cd4-0245-49e6-8254-edc054f33122"), ActorsId = Guid.Parse("f919f010-152e-4940-98f3-c9d3e2c17847") },
+        //         new { MoviesId = Guid.Parse("af769cd4-0245-49e6-8254-edc054f33122"), ActorsId = Guid.Parse("ff3e7149-babc-4009-ba63-f7518597e4e4") },
+        //         new { MoviesId = Guid.Parse("4579536e-a102-4646-b2a2-4c2bb744936e"), ActorsId = Guid.Parse("369180e9-b1b3-4013-bfb6-a077b4811c47") },
+        //         new { MoviesId = Guid.Parse("4579536e-a102-4646-b2a2-4c2bb744936e"), ActorsId = Guid.Parse("d0ecbd4d-90ea-4bf2-b6a1-9f9cdc2d28f6") }
+        //     );
 
-        modelBuilder.Entity<MovieEntity>()
+        modelBuilder.Entity<Movie>()
             .HasMany(m => m.Genres)
             .WithMany(g => g.Movies)
             .UsingEntity(e => e.HasData(
@@ -169,6 +183,17 @@ public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : Db
                 new { MoviesId = Guid.Parse("4579536e-a102-4646-b2a2-4c2bb744936e"), GenresId = Guid.Parse("5d335e7f-b9b1-4d80-8cad-abfa493125b8") },
                 new { MoviesId = Guid.Parse("4579536e-a102-4646-b2a2-4c2bb744936e"), GenresId = Guid.Parse("faab6ed1-8075-4583-8a99-d6601892cb96") }
             ));
+        // modelBuilder.Entity<MovieEntity>()
+        //     .HasMany(m => m.Genres)
+        //     .WithMany(g => g.Movies)
+        //     .UsingEntity<Dictionary<string, object>>("GenreMovie").HasData(
+        //         new { MoviesId = Guid.Parse("0e6912ac-43e1-4890-a640-52b092f2ae4f"), GenresId = Guid.Parse("5d335e7f-b9b1-4d80-8cad-abfa493125b8") },
+        //         new { MoviesId = Guid.Parse("0e6912ac-43e1-4890-a640-52b092f2ae4f"), GenresId = Guid.Parse("dea218c4-c170-41ed-bfe2-dd25b9037c4c") },
+        //         new { MoviesId = Guid.Parse("af769cd4-0245-49e6-8254-edc054f33122"), GenresId = Guid.Parse("5d335e7f-b9b1-4d80-8cad-abfa493125b8") },
+        //         new { MoviesId = Guid.Parse("af769cd4-0245-49e6-8254-edc054f33122"), GenresId = Guid.Parse("dea218c4-c170-41ed-bfe2-dd25b9037c4c") },
+        //         new { MoviesId = Guid.Parse("4579536e-a102-4646-b2a2-4c2bb744936e"), GenresId = Guid.Parse("5d335e7f-b9b1-4d80-8cad-abfa493125b8") },
+        //         new { MoviesId = Guid.Parse("4579536e-a102-4646-b2a2-4c2bb744936e"), GenresId = Guid.Parse("faab6ed1-8075-4583-8a99-d6601892cb96") }
+        //     );
         base.OnModelCreating(modelBuilder);
     }
 

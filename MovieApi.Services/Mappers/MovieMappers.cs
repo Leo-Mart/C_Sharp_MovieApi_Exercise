@@ -5,7 +5,7 @@ namespace MovieApi.Data.Mappers
 {
     public static class MovieMappers
     {
-        public static MovieDetailDto ToDetailDtoFromMovie(this MovieEntity movie)
+        public static MovieDetailDto ToDetailDtoFromMovie(this Movie movie)
         {
             return new MovieDetailDto
             {
@@ -20,9 +20,9 @@ namespace MovieApi.Data.Mappers
             };
         }
 
-        public static MovieEntity ToMovieFromCreateDto(this MovieCreateDto movieCreate)
+        public static Movie ToMovieFromCreateDto(this MovieCreateDto movieCreate)
         {
-            return new MovieEntity
+            return new Movie
             {
                 Title = movieCreate.Title,
                 Year = movieCreate.Year,
@@ -32,7 +32,7 @@ namespace MovieApi.Data.Mappers
             };
         }
 
-        public static MovieDto ToDtoFromMovie(this MovieEntity movie)
+        public static MovieDto ToDtoFromMovie(this Movie movie)
         {
             return new MovieDto
             {

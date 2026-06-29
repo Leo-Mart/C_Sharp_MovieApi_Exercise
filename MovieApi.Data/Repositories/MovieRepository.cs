@@ -3,7 +3,6 @@ using MovieApi.Core.DomainContracts;
 using MovieApi.Core.Models;
 using MovieApi.Core.Interfaces;
 using MovieApi.Core.DTOs;
-using MovieApi.Data.Mappers;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MovieApi.Data.Repositories
@@ -12,69 +11,34 @@ namespace MovieApi.Data.Repositories
   {
     private readonly IMovieApiDbContext _context = context;
 
-    public async Task<MovieEntity?> AddNewMovieAsync(MovieCreateDto movie)
-    {
-      var movieToSave = movie.ToMovieFromCreateDto();
-      foreach (var actorId in movie.ActorIds)
-      {
-        var actor = await _context.Actors.Where(a => a.Id == Guid.Parse(actorId)).FirstOrDefaultAsync();
-        if (actor == null)
-        {
-          return null;
-        }
+    public async Task<Movie?> AddNewMovieAsync(Movie movie)
+    {      
+      await _context.MovieDetails.AddAsync(movie.MovieDetails);
+      await _context.Movie.AddAsync(movie);
 
-        movieToSave.Actors.Add(actor);
-      }
-
-      foreach (var genreId in movie.GenreIds)
-      {
-        var genre = await _context.Genres.Where(g => g.Id == Guid.Parse(genreId)).FirstOrDefaultAsync();
-
-        if (genre == null)
-        {
-          return null;
-        }
-        movieToSave.Genres.Add(genre);
-      }
-      await _context.MovieDetails.AddAsync(movieToSave.MovieDetails);
-      await _context.Movie.AddAsync(movieToSave);
-      await _context.SaveChangesAsync();
-
-      return movieToSave;
+      return movie;
     }
 
-    public async Task<MovieEntity?> DeleteMovieAsync(Guid id)
-    {
-      var movie = await _context.Movie.FindAsync(id);
-      if (movie == null)
-      {
-        return null;
-      }
-
+    public async Task<Movie?> DeleteMovieAsync(Movie movie)
+    { 
       _context.Movie.Remove(movie);
-      await _context.SaveChangesAsync();
 
       return movie;
     }
 
-    public async Task<IEnumerable<MovieDto>> GetAllMoviesAsync()
+    public async Task<IEnumerable<Movie>> GetAllMoviesAsync()
     {
-      return await _context.Movie.Select(m => m.ToDtoFromMovie()).ToListAsync();
+      return await _context.Movie.ToListAsync();
     }
 
-    public async Task<MovieEntity> GetMovieByIdAsync(Guid id)
+    public async Task<Movie?> GetMovieByIdAsync(Guid id)
     {
       var movie = await _context.Movie.FindAsync(id);
 
-      if (movie == null)
-      {
-        return null;
-      }
-
       return movie;
     }
 
-    public async Task<MovieDetailDto?> GetMovieDetailsAsync(Guid movieId)
+    public async Task<Movie?> GetMovieDetailsAsync(Guid movieId)
     {
       var movieWithDetails = await _context.Movie
                     .Include(r => r.Reviews)
@@ -83,14 +47,9 @@ namespace MovieApi.Data.Repositories
                     .Include(r => r.Reviews)
                     .Include(m => m.MovieDetails)
                     .Where(m => m.Id == movieId)
-                    .FirstOrDefaultAsync();
+                    .FirstOrDefaultAsync();     
 
-      if (movieWithDetails == null)
-      {
-        return null;
-      }
-
-      return movieWithDetails.ToDetailDtoFromMovie();
+      return movieWithDetails;
     }
 
     public async Task<bool> MovieExistsAsync(Guid id)
@@ -98,22 +57,13 @@ namespace MovieApi.Data.Repositories
       return await _context.Movie.AnyAsync(m => m.Id == id);
     }
 
-    public async Task<MovieEntity?> UpdateMovieAsync(Guid id, MovieUpdateDto movieUpdateDto)
+    public async Task<Movie> UpdateMovieAsync(Movie movieToUpdate, MovieUpdateDto movieUpdateDto)
     {
-      var movieFromDb = await _context.Movie.FirstOrDefaultAsync(a => a.Id == id);
-
-      if (movieFromDb == null)
-      {
-        return null;
-      }
-
-      movieFromDb.Title = movieUpdateDto.Title;
-      movieFromDb.Year = movieUpdateDto.Year;
-      movieFromDb.Duration = movieUpdateDto.Duration;
-
-      await _context.SaveChangesAsync();
-
-      return movieFromDb;
+      movieToUpdate.Title = movieUpdateDto.Title;
+      movieToUpdate.Year = movieUpdateDto.Year;
+      movieToUpdate.Duration = movieUpdateDto.Duration;
+    
+      return movieToUpdate;
     }
   }
 }

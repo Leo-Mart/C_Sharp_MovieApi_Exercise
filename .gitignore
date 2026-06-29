@@ -6,6 +6,8 @@ MovieApi.Data/bin/
 MovieApi.Data/obj/
 MovieApi.Tests/obj/
 MovieApi.Tests/bin/
+MovieApi.Services/obj/
+MovieApi.Services/bin/
 tests.json
 .vscode/
 .vs/

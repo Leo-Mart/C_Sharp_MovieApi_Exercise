@@ -1,4 +1,4 @@
-namespace Movie.Core;
+namespace MovieApi.Core;
 
 public static class CoreServiceRegistration
 {

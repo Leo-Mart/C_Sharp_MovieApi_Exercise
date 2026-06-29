@@ -6,7 +6,7 @@ using MovieApi.Data.Context;
 using MovieApi.Data.Repositories;
 
 
-namespace Movie.Data;
+namespace MovieApi.Data;
 
 public static class DataServiceRegistration
 {
@@ -19,6 +19,7 @@ public static class DataServiceRegistration
         serviceCollection.AddScoped<IMovieRepository, MovieRepository>();
         serviceCollection.AddScoped<IActorRepository, ActorRepository>();
         serviceCollection.AddScoped<IReviewRepository, ReviewRepository>();
+        serviceCollection.AddScoped<IGenreRepository, GenreRepository>();
         serviceCollection.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return serviceCollection;

@@ -3,7 +3,8 @@ using Scalar.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using Serilog;
-using Movie.Data;
+using MovieApi.Data;
+using MovieApi.Services;
 
 namespace MovieApi;
 
@@ -21,6 +22,7 @@ public class Program
         // Add services to the container.
         string connString =  builder.Configuration.GetConnectionString("MovieApiDbContext");
         builder.Services.AddDataServices(connString);
+        builder.Services.AddServices();
 
         builder.Services.AddControllers().AddNewtonsoftJson(options =>
         {

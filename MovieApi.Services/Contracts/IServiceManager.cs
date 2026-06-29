@@ -1,0 +1,10 @@
+
+namespace MovieApi.Services.Contracts
+{
+    public interface IServiceManager
+    {
+        public IActorService ActorService { get; }
+        public IReviewService ReviewService { get; }
+        public IMovieService MovieService { get; }
+    }
+}

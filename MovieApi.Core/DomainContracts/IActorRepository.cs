@@ -7,8 +7,8 @@ namespace MovieApi.Core.DomainContracts
     {
         Task<IEnumerable<Actor>> GetAllActorsAsync();
         Task<Actor?> GetActorByIdAsync(Guid id);
-        Task<Actor?> AddNewActorAsync(ActorCreateDto actor);
-        Task<MovieEntity?> AddActorToMovieAsync(Guid movieId, Guid actorId);
-        Task<Actor?> UpdateActorAsync(Guid id, ActorCreateDto actor);
+        Task<Actor?> AddNewActorAsync(Actor actor);
+        Task<Movie?> AddActorToMovieAsync(Movie movie, Actor actor);
+        Task<Actor?> UpdateActorAsync(ActorCreateDto actorUpdateDto, Actor actorToUpdate);
     }
 }

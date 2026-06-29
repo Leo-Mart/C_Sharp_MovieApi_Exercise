@@ -9,30 +9,21 @@ namespace MovieApi.Data.Repositories
     {
         private readonly IMovieApiDbContext _context = context;
 
-        public async Task<Review?> AddNewReviewAsync(Guid movieId, Review review)
+        public async Task<Review?> AddNewReviewAsync(Review review)
         {
-            var movie = await _context.Movie.FindAsync(movieId);
-            if (movie == null)
-            {
-                return null;
-            }
             await _context.Reviews.AddAsync(review);
-            movie.Reviews.Add(review);
-            await _context.SaveChangesAsync();
             return review;
         }
 
-        public async Task<Review?> DeleteReviewById(Guid id)
+        public async Task<Review?> DeleteReviewById(Review review)
+        {
+            _context.Reviews.Remove(review);
+            return review;
+        }
+
+        public async Task<Review?> GetReviewByIdAsync(Guid id)
         {
             var review = await _context.Reviews.FindAsync(id);
-            if (review == null)
-            {
-                return null;
-            }
-
-            _context.Reviews.Remove(review);
-            await _context.SaveChangesAsync();
-
             return review;
         }
 
