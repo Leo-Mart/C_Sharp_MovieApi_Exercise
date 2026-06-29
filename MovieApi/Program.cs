@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using Serilog;
 using MovieApi.Data;
 using MovieApi.Services;
+using MovieApi.MIddleware;
 
 namespace MovieApi;
 
@@ -36,6 +37,8 @@ public class Program
         })
         .AddMvc()
         .AddOpenApi();
+        
+        builder.Services.AddProblemDetails();
 
         var app = builder.Build();
 
@@ -54,8 +57,12 @@ public class Program
                     options.AddDocument(description.GroupName, description.GroupName, isDefault: isDefault);
                 }
             });
+            app.UseDeveloperExceptionPage();
         }
 
+        app.UseMiddleware<ExceptionHandlingMiddleware>();
+        app.UseExceptionHandler();
+        app.UseStatusCodePages();
         app.UseHttpsRedirection();
         app.UseAuthorization();
         app.MapControllers();

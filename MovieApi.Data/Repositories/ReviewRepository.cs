@@ -15,6 +15,12 @@ namespace MovieApi.Data.Repositories
             return review;
         }
 
+        public async Task<int> CountNumberOfReviewsForMovieAsync(Guid movieId)
+        {
+            var reviews = await _context.Reviews.Where(m => m.MovieId == movieId).ToListAsync();
+            return reviews.Count;
+        }
+
         public async Task<Review?> DeleteReviewById(Review review)
         {
             _context.Reviews.Remove(review);

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MovieApi.Core.Exceptions;
 using MovieApi.Core.Models;
 using MovieApi.Services.Contracts;
 
@@ -30,13 +31,21 @@ namespace MovieApi.Controllers
         [HttpPost("/api/movies/{movieId}/reviews")]
         public async Task<ActionResult<Review>> PostReview(Guid movieId, Review review)
         {
-            var savedReview = await _serviceManager.ReviewService.AddNewReview(movieId, review);
-            if(savedReview == null)
+            try
             {
-                return NotFound();
+                var savedReview = await _serviceManager.ReviewService.AddNewReview(movieId, review);
+                if (savedReview == null)
+                {
+                    return NotFound();
+                }
+                return Created();
             }
-            return Ok(review);
-        } 
+            catch (RuleException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+
+        }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteReview(Guid id)

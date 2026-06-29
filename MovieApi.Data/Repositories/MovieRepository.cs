@@ -57,6 +57,12 @@ namespace MovieApi.Data.Repositories
       return await _context.Movie.AnyAsync(m => m.Id == id);
     }
 
+    public async Task<bool> MovieExistsByNameAsync(string movieName)
+    {
+      var cleanedName = movieName.Trim().ToLower();
+      return await _context.Movie.Where(m => m.Title.ToLower() == cleanedName).AnyAsync();
+    }
+
     public async Task<Movie> UpdateMovieAsync(Movie movieToUpdate, MovieUpdateDto movieUpdateDto)
     {
       movieToUpdate.Title = movieUpdateDto.Title;

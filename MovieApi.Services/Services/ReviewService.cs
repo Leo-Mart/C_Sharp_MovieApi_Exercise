@@ -1,4 +1,5 @@
 using MovieApi.Core.DomainContracts;
+using MovieApi.Core.Exceptions;
 using MovieApi.Core.Models;
 using MovieApi.Services.Contracts;
 
@@ -9,6 +10,11 @@ namespace MovieApi.Services.Services
         public readonly IUnitOfWork _uow = uow;
         public async Task<Review?> AddNewReview(Guid movieId, Review review)
         {
+            var reviewCount = await _uow.Reviews.CountNumberOfReviewsForMovieAsync(movieId);
+            if (reviewCount >= 10)
+            {
+                throw new RuleException("A move cannot have more than 10 reviews.", 400);
+            }
             var movie = await _uow.Movies.GetMovieByIdAsync(movieId);
             if (movie == null)
             {

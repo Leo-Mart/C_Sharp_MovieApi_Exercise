@@ -2,6 +2,7 @@ using System.Text.Json;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.Core.DTOs;
+using MovieApi.Core.Exceptions;
 using MovieApi.Core.Models;
 using MovieApi.Services.Contracts;
 
@@ -65,19 +66,30 @@ namespace MovieApi.Controllers
         [HttpPost]
         public async Task<ActionResult<Movie>> PostMovie(MovieCreateDto movie)
         {
-
             if (movie.GenreIds.Count == 0)
             {
                 return BadRequest("A movie requires genres at creation.");
             }
-            var savedMovie = await _serviceManager.MovieService.AddNewMovie(movie);
 
-            if (savedMovie == null)
+            try
             {
-                return NotFound();
+                var savedMovie = await _serviceManager.MovieService.AddNewMovie(movie);
+
+                if (savedMovie == null)
+                {
+                    return NotFound();
+                }
+
+                return CreatedAtAction("GetMovie", new { id = savedMovie.Id }, movie);
+            }
+            catch (RuleException ex)
+            {
+
+                return BadRequest(ex.Message);
             }
 
-            return CreatedAtAction("GetMovie", new { id = savedMovie.Id }, movie);
+
+
         }
 
         [HttpDelete("{id}")]
@@ -94,7 +106,7 @@ namespace MovieApi.Controllers
     [ApiVersion("2.0")]
     public class MoviesControllerv2(IServiceManager serviceManager) : ControllerBase
     {
-         private readonly IServiceManager _serviceManager = serviceManager;
+        private readonly IServiceManager _serviceManager = serviceManager;
         // <summary>
         // 
         // </summary>

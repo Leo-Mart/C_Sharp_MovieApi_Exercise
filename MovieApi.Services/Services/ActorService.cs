@@ -1,5 +1,6 @@
 using MovieApi.Core.DomainContracts;
 using MovieApi.Core.DTOs;
+using MovieApi.Core.Exceptions;
 using MovieApi.Core.Models;
 using MovieApi.Data.Mappers;
 using MovieApi.Services.Contracts;
@@ -11,7 +12,12 @@ namespace MovieApi.Services.Services
         private readonly IUnitOfWork _uow = uow;
         public async Task<Movie?> AddActorToMovie(Guid movieId, Guid actorId)
         {
-            var movie = await _uow.Movies.GetMovieByIdAsync(movieId);
+            var movie = await _uow.Movies.GetMovieDetailsAsync(movieId);
+
+            if (movie.Actors.Any(a => a.Id == actorId))
+            {
+                throw new RuleException("This actor already exists on this movie", 400);
+            }
 
             if (movie == null)
             {

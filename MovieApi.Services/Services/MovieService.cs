@@ -1,5 +1,6 @@
 using MovieApi.Core.DomainContracts;
 using MovieApi.Core.DTOs;
+using MovieApi.Core.Exceptions;
 using MovieApi.Core.Models;
 using MovieApi.Data.Mappers;
 using MovieApi.Services.Contracts;
@@ -12,6 +13,14 @@ namespace MovieApi.Services.Services
 
     public async Task<Movie?> AddNewMovie(MovieCreateDto movie)
     {
+      if (await _uow.Movies.MovieExistsByNameAsync(movie.Title))
+      {
+        throw new RuleException("A movie with that name already exists!", 400);
+      }
+      if(movie.MovieDetails.Budget < 0)
+      {
+        throw new RuleException("A movie cannot have a negative budget", 400);
+      }
       var movieToSave = movie.ToMovieFromCreateDto();
       foreach (var actorId in movie.ActorIds)
       {
@@ -33,6 +42,14 @@ namespace MovieApi.Services.Services
           return null;
         }
         movieToSave.Genres.Add(genre);
+      }
+
+      if(movieToSave.Genres.Any(g => g.Name == "Documentary"))
+      {
+        if (movieToSave.Actors.Count > 10 && movieToSave.MovieDetails.Budget > 1000000)
+        {
+          throw new RuleException("Too much money and to many people!", 400);
+        }
       }
 
       await _uow.Movies.AddNewMovieAsync(movieToSave);

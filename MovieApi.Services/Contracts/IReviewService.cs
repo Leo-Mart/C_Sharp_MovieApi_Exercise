@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using MovieApi.Core.Models;
 using MovieApi.Services.Services;
 

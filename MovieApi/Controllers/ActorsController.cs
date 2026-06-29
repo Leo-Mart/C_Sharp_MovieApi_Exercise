@@ -1,11 +1,9 @@
 
 using System.Text.Json;
-using Humanizer;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using MovieApi.Core.DTOs;
+using MovieApi.Core.Exceptions;
 using MovieApi.Core.Models;
-using MovieApi.Data.Mappers;
 using MovieApi.Services.Contracts;
 
 namespace MovieApi.Controllers
@@ -59,14 +57,23 @@ namespace MovieApi.Controllers
         [HttpPost("/api/movies/{movieId}/actors/{actorId}")]
         public async Task<ActionResult<Movie>> AddActorToMovie(Guid movieId, Guid actorId)
         {
-            var updatedMovie = await _serviceManager.ActorService.AddActorToMovie(movieId, actorId);
-
-            if (updatedMovie == null)
+            try
             {
-                return NotFound();
+                var updatedMovie = await _serviceManager.ActorService.AddActorToMovie(movieId, actorId);
+
+                if (updatedMovie == null)
+                {
+                    return NotFound();
+                }
+
+                return Ok(updatedMovie);
+            }
+            catch (RuleException ex)
+            {
+
+                return BadRequest(ex.Message);
             }
 
-            return Ok(updatedMovie);
         }
 
         [HttpPut("{id}")]
