@@ -2,9 +2,9 @@
 using Scalar.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using MovieApi.Interfaces;
 using MovieApi.Services;
 using Serilog;
+using Movie.Data;
 
 namespace MovieApi;
 
@@ -16,13 +16,12 @@ public class Program
             .MinimumLevel.Debug()
             .WriteTo.Console()
             .CreateLogger();
-        var builder = WebApplication.CreateBuilder(args);
-        builder.Services.AddDbContext<MovieApiDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("MovieApiDbContext") ?? throw new InvalidOperationException("Connection string 'MovieApiDbContext' not found.")));
-
+        var builder = WebApplication.CreateBuilder(args);      
         builder.Host.UseSerilog();
 
         // Add services to the container.
+        string connString =  builder.Configuration.GetConnectionString("MovieApiDbContext");
+        builder.Services.AddDataServices(connString);
 
         builder.Services.AddControllers().AddNewtonsoftJson(options =>
         {
@@ -36,8 +35,7 @@ public class Program
         })
         .AddMvc()
         .AddOpenApi();
-        builder.Services.AddScoped<IMovieApiDbContext, MovieApiDbContext>();
-        builder.Services.AddScoped<IMovieService, MovieService>();
+       builder.Services.AddScoped<IMovieService, MovieService>();
 
         var app = builder.Build();
 

@@ -1,7 +1,8 @@
-using MovieApi.DTOs;
-using MovieApi.Models;
 
-namespace MovieApi.Mappers
+using MovieApi.Core.DTOs;
+using MovieApi.Core.Models;
+
+namespace MovieApi.Core.Mappers
 {
     public static class ActorMappers
     {

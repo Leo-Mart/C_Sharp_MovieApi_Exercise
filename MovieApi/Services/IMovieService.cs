@@ -1,15 +1,16 @@
-using MovieApi.DTOs;
-using MovieApi.Models;
+
+using MovieApi.Core.DTOs;
+using MovieApi.Core.Models;
 
 namespace MovieApi.Services
 {
     public interface IMovieService
     {
-        Task<Movie?> GetMovieByIdAsync(Guid id);
+        Task<MovieEntity?> GetMovieByIdAsync(Guid id);
         Task<IEnumerable<MovieDto>> GetAllMovies();
         Task<MovieDetailDto?> GetMovieDetailsAsync(Guid id);
-        Task<Movie?> UpdateMovieAsync(Guid id, MovieUpdateDto movie);
-        Task<Movie?> CreateNewMovieAsync(MovieCreateDto movie);
-        Task<Movie?> DeleteMovieAsync(Guid id);
+        Task<MovieEntity?> UpdateMovieAsync(Guid id, MovieUpdateDto movie);
+        Task<MovieEntity?> CreateNewMovieAsync(MovieCreateDto movie);
+        Task<MovieEntity?> DeleteMovieAsync(Guid id);
     }
 }

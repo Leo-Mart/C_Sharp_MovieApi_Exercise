@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using MovieApi.DTOs;
-using MovieApi.Interfaces;
-using MovieApi.Mappers;
-using MovieApi.Models;
+using MovieApi.Core.DTOs;
+using MovieApi.Core.Interfaces;
+using MovieApi.Core.Models;
+using MovieApi.Core.Mappers;
+
 
 namespace MovieApi.Services
 {
@@ -10,7 +11,7 @@ namespace MovieApi.Services
     {
         private readonly IMovieApiDbContext _context = context;
 
-        public async Task<Movie?> CreateNewMovieAsync(MovieCreateDto movie)
+        public async Task<MovieEntity?> CreateNewMovieAsync(MovieCreateDto movie)
         {
             var movieToSave = movie.ToMovieFromCreateDto();
             foreach (var actorId in movie.ActorIds)
@@ -41,7 +42,7 @@ namespace MovieApi.Services
             return movieToSave;
         }
 
-        public async Task<Movie?> DeleteMovieAsync(Guid id)
+        public async Task<MovieEntity?> DeleteMovieAsync(Guid id)
         {
             var movie = await _context.Movie.FindAsync(id);
             if (movie == null)
@@ -60,7 +61,7 @@ namespace MovieApi.Services
             return await _context.Movie.Select(m => m.ToDtoFromMovie()).ToListAsync();
         }
 
-        public async Task<Movie?> GetMovieByIdAsync(Guid id)
+        public async Task<MovieEntity?> GetMovieByIdAsync(Guid id)
         {
             var movie = await _context.Movie.FindAsync(id);
 
@@ -91,7 +92,7 @@ namespace MovieApi.Services
             return movieWithDetails.ToDetailDtoFromMovie();
         }
 
-        public async Task<Movie?> UpdateMovieAsync(Guid id, MovieUpdateDto movie)
+        public async Task<MovieEntity?> UpdateMovieAsync(Guid id, MovieUpdateDto movie)
         {
             var movieFromDb = await _context.Movie.FirstOrDefaultAsync(a => a.Id == id);
 

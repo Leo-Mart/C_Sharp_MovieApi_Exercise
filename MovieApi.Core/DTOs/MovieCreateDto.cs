@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using MovieApi.Models;
 
-namespace MovieApi.DTOs
+namespace MovieApi.Core.DTOs
 {
     public class MovieCreateDto
     {

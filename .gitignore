@@ -1,6 +1,12 @@
 MovieApi/obj/
 MovieApi/bin/
+MovieApi.Core/bin/
+MovieApi.Core/obj/
+MovieApi.Data/bin/
+MovieApi.Data/obj/
 MovieApi.Tests/obj/
 MovieApi.Tests/bin/
 tests.json
 .vscode/
+.vs/
+.github/

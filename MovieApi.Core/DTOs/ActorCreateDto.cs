@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MovieApi.DTOs
+namespace MovieApi.Core.DTOs
 {
-    public class ActorUpdateDto
+    public class ActorCreateDto
     {
         [Required]
         public string Name {get;set;} = string.Empty;

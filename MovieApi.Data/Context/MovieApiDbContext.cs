@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using MovieApi.Interfaces;
-using MovieApi.Models;
+using MovieApi.Core.Interfaces;
+using MovieApi.Core.Models;
 
+namespace MovieApi.Data.Context;
 public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : DbContext(options), IMovieApiDbContext
 {
-  public DbSet<Movie> Movie { get; set; } = default!;
+  public DbSet<MovieEntity> Movie { get; set; } = default!;
     public DbSet<Actor> Actors { get; set; }
     public DbSet<Genre> Genres { get; set; }
     public DbSet<MovieDetails> MovieDetails { get; set; }
@@ -93,21 +94,21 @@ public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : Db
                 MovieId = Guid.Parse("4579536e-a102-4646-b2a2-4c2bb744936e")
             }
         );
-        modelBuilder.Entity<Movie>().HasData(
-            new Movie
+        modelBuilder.Entity<MovieEntity>().HasData(
+            new MovieEntity
             {
                 Id = Guid.Parse("0e6912ac-43e1-4890-a640-52b092f2ae4f"),
                 Title = "The Lord of the Rings: Fellowship of the Ring",
                 Year = "2001",
                 Duration = 178,
             },
-            new Movie
+            new MovieEntity
             {
                 Id = Guid.Parse("af769cd4-0245-49e6-8254-edc054f33122"),
                 Title = "The Lord of the Rings: Two Towers",
                 Year = "2002",
                 Duration = 179,
-            }, new Movie
+            }, new MovieEntity
             {
                 Id = Guid.Parse("4579536e-a102-4646-b2a2-4c2bb744936e"),
                 Title = "The Matrix",
@@ -143,7 +144,7 @@ public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : Db
             }
         );
 
-        modelBuilder.Entity<Movie>()
+        modelBuilder.Entity<MovieEntity>()
             .HasMany(m => m.Actors)
             .WithMany(a => a.Movies)
             .UsingEntity(e => e.HasData(
@@ -157,7 +158,7 @@ public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : Db
                 new { MoviesId = Guid.Parse("4579536e-a102-4646-b2a2-4c2bb744936e"), ActorsId = Guid.Parse("d0ecbd4d-90ea-4bf2-b6a1-9f9cdc2d28f6") }
             ));
 
-        modelBuilder.Entity<Movie>()
+        modelBuilder.Entity<MovieEntity>()
             .HasMany(m => m.Genres)
             .WithMany(g => g.Movies)
             .UsingEntity(e => e.HasData(

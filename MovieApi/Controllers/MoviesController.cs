@@ -1,9 +1,8 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MovieApi.DTOs;
-using MovieApi.Mappers;
-using MovieApi.Models;
+using MovieApi.Core.DTOs;
+using MovieApi.Core.Models;
 using MovieApi.Services;
 
 namespace MovieApi.Controllers
@@ -26,7 +25,7 @@ namespace MovieApi.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Movie>> GetMovie(Guid id)
+        public async Task<ActionResult<MovieEntity>> GetMovie(Guid id)
         {
             var movie = await _service.GetMovieByIdAsync(id);
 
@@ -60,7 +59,7 @@ namespace MovieApi.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<Movie>> PostMovie(MovieCreateDto movie)
+        public async Task<ActionResult<MovieEntity>> PostMovie(MovieCreateDto movie)
         {
             var savedMovie = await _service.CreateNewMovieAsync(movie);
 

@@ -1,11 +1,11 @@
-using MovieApi.DTOs;
-using MovieApi.Models;
+using MovieApi.Core.DTOs;
+using MovieApi.Core.Models;
 
-namespace MovieApi.Mappers
+namespace MovieApi.Core.Mappers
 {
     public static class MovieMappers
     {
-        public static MovieDetailDto ToDetailDtoFromMovie(this Movie movie)
+        public static MovieDetailDto ToDetailDtoFromMovie(this MovieEntity movie)
         {
             return new MovieDetailDto
             {
@@ -20,9 +20,9 @@ namespace MovieApi.Mappers
             };
         }
 
-        public static Movie ToMovieFromCreateDto(this MovieCreateDto movieCreate)
+        public static MovieEntity ToMovieFromCreateDto(this MovieCreateDto movieCreate)
         {
-            return new Movie
+            return new MovieEntity
             {
                 Title = movieCreate.Title,
                 Year = movieCreate.Year,
@@ -32,7 +32,7 @@ namespace MovieApi.Mappers
             };
         }
 
-        public static MovieDto ToDtoFromMovie(this Movie movie)
+        public static MovieDto ToDtoFromMovie(this MovieEntity movie)
         {
             return new MovieDto
             {

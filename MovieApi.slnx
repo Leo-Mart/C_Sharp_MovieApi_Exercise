@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="MovieApi.Core/MovieApi.Core.csproj" />
+  <Project Path="MovieApi.Data/MovieApi.Data.csproj" />
   <Project Path="MovieApi.Tests/MovieApi.Tests.csproj" />
   <Project Path="MovieApi/MovieApi.csproj" />
 </Solution>

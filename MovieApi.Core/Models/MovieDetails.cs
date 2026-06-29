@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 
-namespace MovieApi.Models
+namespace MovieApi.Core.Models
 {
     public class MovieDetails
     {
@@ -13,6 +13,6 @@ namespace MovieApi.Models
         public string Language {get;set;} = string.Empty;
         public int Budget {get;set;}
         public Guid MovieId {get;set;}
-        public Movie Movie {get;set;} = null!;
+        public MovieEntity Movie {get;set;} = null!;
     }
 }

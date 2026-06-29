@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MovieApi.Models
+namespace MovieApi.Core.Models
 {
-    public class Movie
+    public class MovieEntity
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

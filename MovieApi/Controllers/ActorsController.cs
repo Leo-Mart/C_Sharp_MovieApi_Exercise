@@ -1,9 +1,10 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MovieApi.DTOs;
-using MovieApi.Mappers;
-using MovieApi.Models;
+using MovieApi.Core.DTOs;
+using MovieApi.Core.Models;
+using MovieApi.Data.Context;
+using MovieApi.Core.Mappers;
 
 namespace MovieApi.Controllers
 {
@@ -43,7 +44,7 @@ namespace MovieApi.Controllers
         }
 
         [HttpPost("/api/movies/{movieId}/actors/{actorId}")]
-        public async Task<ActionResult<Movie>> AddActorToMovie(Guid movieId, Guid actorId)
+        public async Task<ActionResult<MovieEntity>> AddActorToMovie(Guid movieId, Guid actorId)
         {
             var movie = await _context.Movie.FindAsync(movieId);
 

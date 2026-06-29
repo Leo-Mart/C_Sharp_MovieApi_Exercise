@@ -1,4 +1,4 @@
-namespace MovieApi.DTOs
+namespace MovieApi.Core.DTOs
 {
     public class MovieDto
     {
