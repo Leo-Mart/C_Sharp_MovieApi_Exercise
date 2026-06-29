@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.DTOs;
@@ -9,7 +10,8 @@ namespace MovieApi.Controllers
 {
     [Route("api/movies")]
     [ApiController]
-    public class MoviesController(IMovieService service) : ControllerBase
+    [ApiVersion("1.0")]
+    public class MoviesControllerv1(IMovieService service) : ControllerBase
     {
         private readonly IMovieService _service = service;
 
@@ -43,7 +45,7 @@ namespace MovieApi.Controllers
             {
                 return NotFound();
             }
-            
+
             return Ok(movie);
         }
 
@@ -58,16 +60,16 @@ namespace MovieApi.Controllers
         [HttpPost]
         public async Task<ActionResult<Movie>> PostMovie(MovieCreateDto movie)
         {
-           var savedMovie = await _service.CreateNewMovieAsync(movie);
+            var savedMovie = await _service.CreateNewMovieAsync(movie);
 
-           if(savedMovie == null)
+            if (savedMovie == null)
             {
                 return NotFound();
             }
 
             return CreatedAtAction("GetMovie", new { id = savedMovie.Id }, movie);
-        } 
-        
+        }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteMovie(Guid id)
         {
@@ -75,5 +77,49 @@ namespace MovieApi.Controllers
 
             return NoContent();
         }
-  }
+    }
+
+    [Route("api/movies")]
+    [ApiController]
+    [ApiVersion("2.0")]
+    public class MoviesControllerv2(IMovieService service) : ControllerBase
+    {
+        private readonly IMovieService _service = service;
+        // <summary>
+        // 
+        // </summary>
+        // <returns>All the movies currently in the database.</returns>
+        // <response code="200">Returns the requested movies.</response>
+        /// <summary>
+        /// Retrives all the movies in the database
+        /// </summary>
+        /// <param name="searchQuery">Optionally lets user search for a title</param>
+        /// <returns>A list of all the movies in the database, with only the movies that contain the passed in query, if passed in.</returns>
+        /// <response code="200">Returns a list of all the movies in the database, with only the movies that contain the passed in query, if passed in.</response>
+        /// <response code="404">If no movies where found, or now movies where found matching the search query</response>
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(string? searchQuery)
+        {
+            var collection = await _service.GetAllMovies();
+
+            if (collection == null)
+            {
+                return NotFound();
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchQuery))
+            {
+                searchQuery = searchQuery.Trim();
+                collection = collection.Where(m => m.Title.ToLower().Contains(searchQuery.ToLower()));
+            }
+
+            if (collection == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(collection);
+        }
+
+    }
 }

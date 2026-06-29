@@ -22,7 +22,13 @@ public class Program
             options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
         });
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-        builder.Services.AddOpenApi();
+        builder.Services.AddApiVersioning()
+        .AddApiExplorer(options =>
+        {
+            options.GroupNameFormat = "'v'VVV";
+        })
+        .AddMvc()
+        .AddOpenApi();
         builder.Services.AddScoped<IMovieApiDbContext, MovieApiDbContext>();
         builder.Services.AddScoped<IMovieService, MovieService>();
 
@@ -31,8 +37,18 @@ public class Program
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
-            app.MapOpenApi();
-            app.MapScalarApiReference();
+            app.MapOpenApi().WithDocumentPerVersion();
+            app.MapScalarApiReference(options =>
+            {
+                var descriptions = app.DescribeApiVersions();
+
+                for (var i = 0; i < descriptions.Count; i++)
+                {
+                    var description = descriptions[i];
+                    var isDefault = i == descriptions.Count - 1;
+                    options.AddDocument(description.GroupName, description.GroupName, isDefault: isDefault);
+                }
+            });
         }
 
         app.UseHttpsRedirection();
