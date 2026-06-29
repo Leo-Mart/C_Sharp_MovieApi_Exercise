@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using MovieApi.Core.DTOs;
 using MovieApi.Core.Models;
 using MovieApi.Data.Context;
-using MovieApi.Core.Mappers;
+using MovieApi.Data.Mappers;
 
 namespace MovieApi.Controllers
 {

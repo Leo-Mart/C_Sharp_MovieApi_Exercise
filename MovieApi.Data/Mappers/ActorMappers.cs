@@ -2,7 +2,7 @@
 using MovieApi.Core.DTOs;
 using MovieApi.Core.Models;
 
-namespace MovieApi.Core.Mappers
+namespace MovieApi.Data.Mappers
 {
     public static class ActorMappers
     {

@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MovieApi.Core.DomainContracts;
 using MovieApi.Core.Interfaces;
 using MovieApi.Data.Context;
+using MovieApi.Data.Repositories;
 
 
 namespace Movie.Data;
@@ -14,6 +16,10 @@ public static class DataServiceRegistration
                 options.UseSqlServer(connString ?? throw new InvalidOperationException("Connection string 'MovieApiDbContext' not found.")));
 
         serviceCollection.AddScoped<IMovieApiDbContext, MovieApiDbContext>();
+        serviceCollection.AddScoped<IMovieRepository, MovieRepository>();
+        serviceCollection.AddScoped<IActorRepository, ActorRepository>();
+        serviceCollection.AddScoped<IReviewRepository, ReviewRepository>();
+        serviceCollection.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return serviceCollection;
     }

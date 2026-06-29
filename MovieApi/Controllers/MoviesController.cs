@@ -1,24 +1,24 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MovieApi.Core.DomainContracts;
 using MovieApi.Core.DTOs;
 using MovieApi.Core.Models;
-using MovieApi.Services;
 
 namespace MovieApi.Controllers
 {
     [Route("api/movies")]
     [ApiController]
     [ApiVersion("1.0")]
-    public class MoviesControllerv1(IMovieService service, ILogger<MoviesControllerv1> logger) : ControllerBase
+    public class MoviesControllerv1(IUnitOfWork unitOfWork, ILogger<MoviesControllerv1> logger) : ControllerBase
     {
-        private readonly IMovieService _service = service;
+        private readonly IUnitOfWork _unitOfWork = unitOfWork;
         private readonly ILogger _logger = logger;
 
         [HttpGet]
         public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovie()
         {
-            var movies = await _service.GetAllMovies();
+            var movies = await _unitOfWork.Movies.GetAllMoviesAsync();
 
 
             return Ok(movies);
@@ -27,7 +27,7 @@ namespace MovieApi.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<MovieEntity>> GetMovie(Guid id)
         {
-            var movie = await _service.GetMovieByIdAsync(id);
+            var movie = await _unitOfWork.Movies.GetMovieByIdAsync(id);
 
             if (movie == null)
             {
@@ -41,7 +41,7 @@ namespace MovieApi.Controllers
         [HttpGet("{id}/details")]
         public async Task<ActionResult<MovieDetailDto>> GetMovieDetails(Guid id)
         {
-            var movie = await _service.GetMovieDetailsAsync(id);
+            var movie = await _unitOfWork.Movies.GetMovieDetailsAsync(id);
             if (movie == null)
             {
                 return NotFound();
@@ -53,7 +53,7 @@ namespace MovieApi.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutMovie(Guid id, MovieUpdateDto movie)
         {
-            var _ = await _service.UpdateMovieAsync(id, movie);
+            var _ = await _unitOfWork.Movies.UpdateMovieAsync(id, movie);
 
             return NoContent();
         }
@@ -61,7 +61,7 @@ namespace MovieApi.Controllers
         [HttpPost]
         public async Task<ActionResult<MovieEntity>> PostMovie(MovieCreateDto movie)
         {
-            var savedMovie = await _service.CreateNewMovieAsync(movie);
+            var savedMovie = await _unitOfWork.Movies.AddNewMovieAsync(movie);
 
             if (savedMovie == null)
             {
@@ -74,7 +74,7 @@ namespace MovieApi.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteMovie(Guid id)
         {
-            var _ = await _service.DeleteMovieAsync(id);
+            var _ = await _unitOfWork.Movies.DeleteMovieAsync(id);
 
             return NoContent();
         }
@@ -83,9 +83,9 @@ namespace MovieApi.Controllers
     [Route("api/movies")]
     [ApiController]
     [ApiVersion("2.0")]
-    public class MoviesControllerv2(IMovieService service) : ControllerBase
+    public class MoviesControllerv2(IUnitOfWork unitOfWork) : ControllerBase
     {
-        private readonly IMovieService _service = service;
+        private readonly IUnitOfWork _unitOfWork = unitOfWork;
         // <summary>
         // 
         // </summary>
@@ -101,7 +101,7 @@ namespace MovieApi.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(string? searchQuery)
         {
-            var collection = await _service.GetAllMovies();
+            var collection = await _unitOfWork.Movies.GetAllMoviesAsync();
 
             if (collection == null)
             {

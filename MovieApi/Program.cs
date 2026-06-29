@@ -2,7 +2,6 @@
 using Scalar.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using MovieApi.Services;
 using Serilog;
 using Movie.Data;
 
@@ -35,7 +34,6 @@ public class Program
         })
         .AddMvc()
         .AddOpenApi();
-       builder.Services.AddScoped<IMovieService, MovieService>();
 
         var app = builder.Build();
 
