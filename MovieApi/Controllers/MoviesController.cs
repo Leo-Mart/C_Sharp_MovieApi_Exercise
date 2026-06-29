@@ -1,7 +1,6 @@
+using System.Text.Json;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using MovieApi.Core.DomainContracts;
 using MovieApi.Core.DTOs;
 using MovieApi.Core.Models;
 using MovieApi.Services.Contracts;
@@ -17,9 +16,10 @@ namespace MovieApi.Controllers
         private readonly ILogger _logger = logger;
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies()
+        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(int pageNumber = 1, int pageSize = 10)
         {
-            var movies = await _serviceManager.MovieService.GetAllMovies();
+            var (movies, paginationMetaData) = await _serviceManager.MovieService.GetAllMovies(pageNumber, pageSize);
+            Response.Headers.Append("X-Pagination", JsonSerializer.Serialize(paginationMetaData));
             return Ok(movies);
         }
 
@@ -98,9 +98,9 @@ namespace MovieApi.Controllers
         /// <response code="200">Returns a list of all the movies in the database, with only the movies that contain the passed in query, if passed in.</response>
         /// <response code="404">If no movies where found, or now movies where found matching the search query</response>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(string? searchQuery)
+        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(string? searchQuery, int pageNumber = 1, int pageSize = 10)
         {
-            var collection = await _serviceManager.MovieService.GetAllMovies();
+            var (collection, paginationMetaData) = await _serviceManager.MovieService.GetAllMovies(pageNumber, pageSize);
 
             if (collection == null)
             {

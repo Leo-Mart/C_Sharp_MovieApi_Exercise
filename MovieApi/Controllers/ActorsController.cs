@@ -1,92 +1,78 @@
 
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.Core.DTOs;
 using MovieApi.Core.Models;
-using MovieApi.Data.Context;
 using MovieApi.Data.Mappers;
+using MovieApi.Services.Contracts;
 
 namespace MovieApi.Controllers
 {
     [Route("api/actors")]
     [ApiController]
-    public class ActorsController(MovieApiDbContext context) : ControllerBase
+    public class ActorsController(IServiceManager serviceManager, ILogger<MoviesControllerv1> logger) : ControllerBase
     {
-        private readonly MovieApiDbContext _context = context;
+        private readonly IServiceManager _serviceManager = serviceManager;
+        private readonly ILogger _logger = logger;
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Actor>>> GetActors()
+        public async Task<ActionResult<IEnumerable<Actor>>> GetActors(int pageNumber = 1, int pageSize = 10)
         {
-            return await _context.Actors.ToListAsync();
+            var (actors, paginationMetaData) = await _serviceManager.ActorService.GetAllActors(pageNumber, pageSize);
+            Response.Headers.Append("X-Pagination", JsonSerializer.Serialize(paginationMetaData));
+            return Ok(actors);
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<Actor>> GetActor(Guid id)
         {
-            var actor = await _context.Actors.FindAsync(id);
+            var actor = await _serviceManager.ActorService.GetActorById(id);
 
             if (actor == null)
             {
                 return NotFound();
             }
 
-            return actor;
+            return Ok(actor);
         }
 
         [HttpPost]
         public async Task<ActionResult<Actor>> PostActor(ActorCreateDto actor)
         {
-            var actorToSave = actor.FromCreateDtoToActor();
-            await _context.Actors.AddAsync(actorToSave);
-            await _context.SaveChangesAsync();
+            var savedActor = await _serviceManager.ActorService.AddNewActor(actor);
 
-            return CreatedAtAction("GetActor", new { id = actorToSave.Id}, actor);
+            if (savedActor == null)
+            {
+                return NotFound();
+            }
+
+            return CreatedAtAction("GetActor", new { id = savedActor.Id }, actor);
         }
 
         [HttpPost("/api/movies/{movieId}/actors/{actorId}")]
         public async Task<ActionResult<Movie>> AddActorToMovie(Guid movieId, Guid actorId)
         {
-            var movie = await _context.Movie.FindAsync(movieId);
+            var updatedMovie = await _serviceManager.ActorService.AddActorToMovie(movieId, actorId);
 
-            if (movie == null)
+            if (updatedMovie == null)
             {
-                return NotFound("Could not find movie");
+                return NotFound();
             }
 
-            var actor = await _context.Actors.FindAsync(actorId);
-
-            if (actor == null)
-            {
-                return NotFound("Could not find actor");
-            }
-
-            movie.Actors.Add(actor);
-            await _context.SaveChangesAsync();
-
-            return movie;
+            return Ok(updatedMovie);
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> PutActor(Guid id, ActorCreateDto actor)
         {
-            var actorFromDb = await _context.Actors.FirstOrDefaultAsync(a => a.Id == id);
-
-            if (actorFromDb == null)
+            var updatedActor = await _serviceManager.ActorService.UpdateActor(id, actor);
+            if (updatedActor == null)
             {
                 return NotFound();
             }
 
-            actorFromDb.Name = actor.Name;
-            actorFromDb.BirthYear = actor.BirthYear;
-
-            await _context.SaveChangesAsync();
-
             return NoContent();
-        }
-
-        private bool ActorExists(Guid id)
-        {
-            return _context.Actors.Any(e => e.Id == id);
         }
     }
 }

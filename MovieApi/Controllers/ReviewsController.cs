@@ -1,49 +1,42 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.Core.Models;
-using MovieApi.Data.Context;
+using MovieApi.Services.Contracts;
 
 
 namespace MovieApi.Controllers
 {
     [Route("api/reviews")]
     [ApiController]
-    public class ReviewsController(MovieApiDbContext context) : ControllerBase
+    public class ReviewsController(IServiceManager serviceManager, ILogger<MoviesControllerv1> logger) : ControllerBase
     {
-        private readonly MovieApiDbContext _context = context;
+        private readonly IServiceManager _serviceManager = serviceManager;
+        private readonly ILogger _logger = logger;
 
         [HttpGet("/api/movies/{movieId}/reviews")]
-        public async Task<IEnumerable<Review>> GetReviews(Guid movieId)
+        public async Task<ActionResult<IEnumerable<Review>>> GetReviews(Guid movieId, int pageNumber = 1, int pageSize = 10)
         {
-            return await _context.Reviews.Where(r => r.MovieId == movieId).ToListAsync();
+            var (reviews, paginationMetaData) = await _serviceManager.ReviewService.GetReviewsForMovie(movieId, pageNumber, pageSize);
+            Response.Headers.Append("X-Pagination", JsonSerializer.Serialize(paginationMetaData));
+            return Ok(reviews);
         }
 
         [HttpPost("/api/movies/{movieId}/reviews")]
         public async Task<ActionResult<Review>> PostReview(Guid movieId, Review review)
         {
-            var movie = await _context.Movie.FindAsync(movieId);
-            if (movie == null)
+            var savedReview = await _serviceManager.ReviewService.AddNewReview(movieId, review);
+            if(savedReview == null)
             {
-                return NotFound("Could not find movie");
+                return NotFound();
             }
-            await _context.Reviews.AddAsync(review);
-            movie.Reviews.Add(review);
-            await _context.SaveChangesAsync();
-            return review;
+            return Ok(review);
         } 
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteReview(Guid id)
         {
-            var review = await _context.Reviews.FindAsync(id);
-            if (review == null)
-            {
-                return NotFound("Could not find review");
-            }
-
-            _context.Reviews.Remove(review);
-            await _context.SaveChangesAsync();
-
+            var deletedReview = await _serviceManager.ReviewService.DeleteReviewById(id);
             return NoContent();
         }
     }

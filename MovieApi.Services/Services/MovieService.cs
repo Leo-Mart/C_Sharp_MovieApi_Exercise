@@ -61,10 +61,15 @@ namespace MovieApi.Services.Services
       return await _uow.Movies.MovieExistsAsync(id);
     }
 
-    public async Task<IEnumerable<MovieDto>> GetAllMovies()
+    public async Task<(IEnumerable<MovieDto>, PaginationMetaData)> GetAllMovies(int pageNumber, int pageSize)
     {
       var movies = await _uow.Movies.GetAllMoviesAsync();
-      return movies.Select(m => m.ToDtoFromMovie());
+
+      var totalItemCount = movies.Count();
+      var paginationMetaData = new PaginationMetaData(totalItemCount, pageSize, pageNumber);
+
+      IEnumerable<MovieDto> collectionToReturn = movies.Select(m => m.ToDtoFromMovie()).Skip(pageSize * (pageNumber - 1)).Take(pageSize).ToList();
+      return (collectionToReturn, paginationMetaData);
     }
 
     public async Task<MovieDto> GetMovieById(Guid movieId)

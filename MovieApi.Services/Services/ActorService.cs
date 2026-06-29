@@ -50,9 +50,16 @@ namespace MovieApi.Services.Services
             return actor;
         }
 
-        public async Task<IEnumerable<Actor>> GetAllActors()
+        public async Task<(IEnumerable<Actor>, PaginationMetaData)> GetAllActors(int pageNumber, int pageSize)
         {
-            return await _uow.Actors.GetAllActorsAsync();
+            var actors = await _uow.Actors.GetAllActorsAsync();
+
+            var totalItemCount = actors.Count();
+            var paginationMetaData = new PaginationMetaData(totalItemCount, pageSize, pageNumber);
+
+            IEnumerable<Actor> collectionToReturn = actors.Skip(pageSize * (pageNumber - 1)).Take(pageSize).ToList();
+
+            return (collectionToReturn, paginationMetaData);
         }
 
         public async Task<Actor?> UpdateActor(Guid actorId, ActorCreateDto actorCreateDto)

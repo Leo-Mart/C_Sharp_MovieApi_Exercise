@@ -50,9 +50,17 @@ namespace MovieApi.Services.Services
             return review;
         }
 
-        public Task<IEnumerable<Review>> GetReviewsForMovie(Guid movieId)
+        public async Task<(IEnumerable<Review>, PaginationMetaData)> GetReviewsForMovie(Guid movieId, int pageNumber, int pageSize)
         {
-            throw new NotImplementedException();
+            var reviewsForMovie = await _uow.Reviews.GetReviewsForMovieAsync(movieId);
+
+            var totalItemCount = reviewsForMovie.Count();
+            var paginationMetaData = new PaginationMetaData(totalItemCount, pageSize, pageNumber);
+
+            IEnumerable<Review> collectionToReturn = reviewsForMovie.Skip(pageSize * (pageNumber - 1)).Take(pageSize).ToList();
+
+            return (collectionToReturn, paginationMetaData);
+
         }
     }
 }
