@@ -11,9 +11,10 @@ namespace MovieApi.Controllers
     [Route("api/movies")]
     [ApiController]
     [ApiVersion("1.0")]
-    public class MoviesControllerv1(IMovieService service) : ControllerBase
+    public class MoviesControllerv1(IMovieService service, ILogger<MoviesControllerv1> logger) : ControllerBase
     {
         private readonly IMovieService _service = service;
+        private readonly ILogger _logger = logger;
 
         [HttpGet]
         public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovie()
@@ -31,6 +32,7 @@ namespace MovieApi.Controllers
 
             if (movie == null)
             {
+                _logger.LogInformation($"Movie with ID: {id} not found.");
                 return NotFound();
             }
 

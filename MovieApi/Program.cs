@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using MovieApi.Interfaces;
 using MovieApi.Services;
+using Serilog;
 
 namespace MovieApi;
 
@@ -11,9 +12,15 @@ public class Program
 {
     public static void Main(string[] args)
     {
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Debug()
+            .WriteTo.Console()
+            .CreateLogger();
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddDbContext<MovieApiDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("MovieApiDbContext") ?? throw new InvalidOperationException("Connection string 'MovieApiDbContext' not found.")));
+
+        builder.Host.UseSerilog();
 
         // Add services to the container.
 
