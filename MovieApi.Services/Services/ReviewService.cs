@@ -1,7 +1,7 @@
+using MovieApi.Contracts.Contracts;
 using MovieApi.Core.DomainContracts;
 using MovieApi.Core.Exceptions;
 using MovieApi.Core.Models;
-using MovieApi.Services.Contracts;
 
 namespace MovieApi.Services.Services
 {
@@ -56,7 +56,7 @@ namespace MovieApi.Services.Services
             return review;
         }
 
-        public async Task<(IEnumerable<Review>, PaginationMetaData)> GetReviewsForMovie(Guid movieId, int pageNumber, int pageSize)
+        public async Task<(IEnumerable<Review>, IPaginationMetaData)> GetReviewsForMovie(Guid movieId, int pageNumber, int pageSize)
         {
             var reviewsForMovie = await _uow.Reviews.GetReviewsForMovieAsync(movieId);
 

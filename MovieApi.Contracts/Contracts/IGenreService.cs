@@ -1,6 +1,6 @@
 using MovieApi.Core.Models;
 
-namespace MovieApi.Services.Contracts
+namespace MovieApi.Contracts.Contracts
 {
     public interface IGenreService
     {

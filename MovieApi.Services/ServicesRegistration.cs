@@ -1,5 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-using MovieApi.Services.Contracts;
+using MovieApi.Contracts.Contracts;
 using MovieApi.Services.Services;
 
 namespace MovieApi.Services

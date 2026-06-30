@@ -1,9 +1,10 @@
+using MovieApi.Contracts.Contracts;
 using MovieApi.Core.DomainContracts;
 using MovieApi.Core.DTOs;
 using MovieApi.Core.Exceptions;
 using MovieApi.Core.Models;
 using MovieApi.Data.Mappers;
-using MovieApi.Services.Contracts;
+
 
 namespace MovieApi.Services.Services
 {
@@ -56,7 +57,7 @@ namespace MovieApi.Services.Services
             return actor;
         }
 
-        public async Task<(IEnumerable<Actor>, PaginationMetaData)> GetAllActors(int pageNumber, int pageSize)
+        public async Task<(IEnumerable<Actor>, IPaginationMetaData)> GetAllActors(int pageNumber, int pageSize)
         {
             var actors = await _uow.Actors.GetAllActorsAsync();
 

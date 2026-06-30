@@ -1,13 +1,12 @@
-using MovieApi.Core.DomainContracts;
 using MovieApi.Core.DTOs;
 using MovieApi.Core.Models;
-using MovieApi.Services.Services;
 
-namespace MovieApi.Services.Contracts
+
+namespace MovieApi.Contracts.Contracts
 {
     public interface IMovieService
     {
-        Task<(IEnumerable<MovieDto>, PaginationMetaData)> GetAllMovies(int pageNumber, int pageSize);
+        Task<(IEnumerable<MovieDto>, IPaginationMetaData)> GetAllMovies(int pageNumber, int pageSize);
         Task<MovieDto?> GetMovieById(Guid id);
         Task<MovieDetailDto?> GetMovieWithDetails(Guid id);
         Task<bool> DoesMovieExist(Guid id);

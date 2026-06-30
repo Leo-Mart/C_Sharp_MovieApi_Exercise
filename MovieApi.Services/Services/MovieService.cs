@@ -1,9 +1,9 @@
+using MovieApi.Contracts.Contracts;
 using MovieApi.Core.DomainContracts;
 using MovieApi.Core.DTOs;
 using MovieApi.Core.Exceptions;
 using MovieApi.Core.Models;
 using MovieApi.Data.Mappers;
-using MovieApi.Services.Contracts;
 
 namespace MovieApi.Services.Services
 {
@@ -78,7 +78,7 @@ namespace MovieApi.Services.Services
       return await _uow.Movies.MovieExistsAsync(id);
     }
 
-    public async Task<(IEnumerable<MovieDto>, PaginationMetaData)> GetAllMovies(int pageNumber, int pageSize)
+    public async Task<(IEnumerable<MovieDto>, IPaginationMetaData)> GetAllMovies(int pageNumber, int pageSize)
     {
       var movies = await _uow.Movies.GetAllMoviesAsync();
 

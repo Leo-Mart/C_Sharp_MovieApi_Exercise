@@ -4,9 +4,11 @@ using Microsoft.AspNetCore.Mvc;
 using MovieApi.Core.DTOs;
 using MovieApi.Core.Exceptions;
 using MovieApi.Core.Models;
-using MovieApi.Services.Contracts;
+using MovieApi.Contracts.Contracts;
+using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Http;
 
-namespace MovieApi.Controllers
+namespace MovieApi.Presentation.Controllers
 {
     [Route("api/actors")]
     [ApiController]

@@ -1,6 +1,7 @@
+using MovieApi.Contracts.Contracts;
 using MovieApi.Core.DomainContracts;
 using MovieApi.Core.Models;
-using MovieApi.Services.Contracts;
+
 
 namespace MovieApi.Services.Services
 {

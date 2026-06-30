@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MovieApi.Core\MovieApi.Core.csproj" />
+    <ProjectReference Include="..\MovieApi.Contracts\MovieApi.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

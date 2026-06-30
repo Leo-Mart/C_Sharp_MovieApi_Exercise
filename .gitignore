@@ -8,6 +8,10 @@ MovieApi.Tests/obj/
 MovieApi.Tests/bin/
 MovieApi.Services/obj/
 MovieApi.Services/bin/
+MovieApi.Presentation/obj/
+MovieApi.Presentation/bin/
+MovieApi.Contracts/obj/
+MovieApi.Contracts/bin/
 tests.json
 .vscode/
 .vs/

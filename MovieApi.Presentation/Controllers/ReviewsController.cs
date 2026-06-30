@@ -1,12 +1,14 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using MovieApi.Contracts.Contracts;
 using MovieApi.Core.Exceptions;
 using MovieApi.Core.Models;
-using MovieApi.Services.Contracts;
 
 
-namespace MovieApi.Controllers
+
+namespace MovieApi.Presentation.Controllers
 {
     [Route("api/reviews")]
     [ApiController]

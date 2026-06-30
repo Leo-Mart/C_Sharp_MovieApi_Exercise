@@ -1,5 +1,5 @@
 
-namespace MovieApi.Services.Contracts
+namespace MovieApi.Contracts.Contracts
 {
     public interface IServiceManager
     {
