@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.JsonPatch;
 using MovieApi.Contracts.Contracts;
 using MovieApi.Core.DomainContracts;
 using MovieApi.Core.DTOs;
@@ -113,6 +114,34 @@ namespace MovieApi.Services.Services
       } 
 
       return movieWithDetails.ToDetailDtoFromMovie();
+    }
+
+    public async Task<MovieDetailDto?> PatchMovieAndDetails(Guid movieId, JsonPatchDocument<MoviePatchDto> moviePatch)
+    {
+      var movieFromDb = await _uow.Movies.GetMovieDetailsAsync(movieId);
+      if (movieFromDb == null)
+      {
+        return null;
+      }
+
+      var movieToPatch = new MoviePatchDto()
+      {
+        Title = movieFromDb.Title,
+        Year = movieFromDb.Year,
+        Duration = movieFromDb.Duration,
+        MovieDetails = new MovieDetailPatchDto()
+        {
+          Synopsis = movieFromDb.MovieDetails.Synopsis,
+          Language = movieFromDb.MovieDetails.Language,
+          Budget = movieFromDb.MovieDetails.Budget
+        }
+      };
+      moviePatch.ApplyTo(movieToPatch);
+
+      var patchedMovie = await _uow.Movies.PatchMovie(movieFromDb, movieToPatch);
+      await _uow.CompleteAsync();
+      return patchedMovie.ToDetailDtoFromMovie();
+
     }
 
     public async Task<MovieDto?> UpdateMovie(Guid movieId, MovieUpdateDto movieUpdateDto)

@@ -71,5 +71,17 @@ namespace MovieApi.Data.Repositories
     
       return movieToUpdate;
     }
+
+    public async Task<Movie> PatchMovie(Movie movieFromDb, MoviePatchDto moviePatchDto)
+    {
+      movieFromDb.Title = moviePatchDto.Title;
+      movieFromDb.Year = moviePatchDto.Year;
+      movieFromDb.Duration = moviePatchDto.Duration;
+      movieFromDb.MovieDetails.Budget = moviePatchDto.MovieDetails.Budget;
+      movieFromDb.MovieDetails.Language = moviePatchDto.MovieDetails.Language;
+      movieFromDb.MovieDetails.Synopsis = moviePatchDto.MovieDetails.Synopsis;
+
+      return movieFromDb;
+    }
   }
 }

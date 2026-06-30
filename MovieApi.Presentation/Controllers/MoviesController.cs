@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using MovieApi.Contracts.Contracts;
@@ -62,6 +63,18 @@ namespace MovieApi.Presentation.Controllers
         public async Task<IActionResult> PutMovie(Guid id, MovieUpdateDto movie)
         {
             var _ = await _serviceManager.MovieService.UpdateMovie(id, movie);
+
+            return NoContent();
+        }
+
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> PatchMovie(Guid id, JsonPatchDocument<MoviePatchDto> moviePatch)
+        {
+            var updatedMovie = await _serviceManager.MovieService.PatchMovieAndDetails(id, moviePatch);
+            if (updatedMovie == null)
+            {
+                return NotFound();
+            }
 
             return NoContent();
         }
