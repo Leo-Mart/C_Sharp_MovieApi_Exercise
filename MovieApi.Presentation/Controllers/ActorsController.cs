@@ -12,7 +12,7 @@ namespace MovieApi.Presentation.Controllers
 {
     [Route("api/actors")]
     [ApiController]
-    public class ActorsController(IServiceManager serviceManager, ILogger<MoviesControllerv1> logger) : ControllerBase
+    public class ActorsController(IServiceManager serviceManager, ILogger<ActorsController> logger) : ControllerBase
     {
         private readonly IServiceManager _serviceManager = serviceManager;
         private readonly ILogger _logger = logger;

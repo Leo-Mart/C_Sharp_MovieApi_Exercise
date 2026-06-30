@@ -6,6 +6,7 @@ namespace MovieApi.Core.DomainContracts
         IReviewRepository Reviews { get; }
         IActorRepository Actors { get; }
         IGenreRepository Genres { get; }
+        IUserRepository Users { get; }
         Task CompleteAsync();
     }
 }

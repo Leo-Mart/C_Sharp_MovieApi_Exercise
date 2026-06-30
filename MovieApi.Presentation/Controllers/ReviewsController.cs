@@ -12,7 +12,7 @@ namespace MovieApi.Presentation.Controllers
 {
     [Route("api/reviews")]
     [ApiController]
-    public class ReviewsController(IServiceManager serviceManager, ILogger<MoviesControllerv1> logger) : ControllerBase
+    public class ReviewsController(IServiceManager serviceManager, ILogger<ReviewsController> logger) : ControllerBase
     {
         private readonly IServiceManager _serviceManager = serviceManager;
         private readonly ILogger _logger = logger;

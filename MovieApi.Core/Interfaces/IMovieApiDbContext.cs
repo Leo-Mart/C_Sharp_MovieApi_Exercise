@@ -11,6 +11,7 @@ namespace MovieApi.Core.Interfaces
         public DbSet<Genre> Genres { get; set; }
         public DbSet<MovieDetails> MovieDetails { get; set; }
         public DbSet<Review> Reviews { get; set; }
+        public DbSet<User> Users { get; set; }
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }

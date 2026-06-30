@@ -374,6 +374,51 @@ namespace MovieApi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MovieApi.Core.Models.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("b1d57907-4783-43ef-afa3-f32228a84470"),
+                            Email = "test@test.se",
+                            FirstName = "Herr",
+                            LastName = "Test",
+                            Password = "password123"
+                        },
+                        new
+                        {
+                            Id = new Guid("ba8afb01-d0bf-470d-bbd2-01f92191a22d"),
+                            Email = "testtest@test.se",
+                            FirstName = "Fröken",
+                            LastName = "Test",
+                            Password = "password123"
+                        });
+                });
+
             modelBuilder.Entity("ActorMovie", b =>
                 {
                     b.HasOne("MovieApi.Core.Models.Actor", null)

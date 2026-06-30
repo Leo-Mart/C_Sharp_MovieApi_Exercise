@@ -3,13 +3,15 @@ using MovieApi.Core.Interfaces;
 using MovieApi.Core.Models;
 
 namespace MovieApi.Data.Context;
+
 public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : DbContext(options), IMovieApiDbContext
 {
-  public DbSet<Movie> Movie { get; set; } = default!;
+    public DbSet<Movie> Movie { get; set; } = default!;
     public DbSet<Actor> Actors { get; set; }
     public DbSet<Genre> Genres { get; set; }
     public DbSet<MovieDetails> MovieDetails { get; set; }
     public DbSet<Review> Reviews { get; set; }
+    public DbSet<User> Users { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -38,7 +40,26 @@ public class MovieApiDbContext(DbContextOptions<MovieApiDbContext> options) : Db
                 Name = "Documentary",
                 Description = "A Documentary"
             }
-            
+
+        );
+
+        modelBuilder.Entity<User>().HasData(
+            new User
+            {
+                Id = Guid.Parse("b1d57907-4783-43ef-afa3-f32228a84470"),
+                Email = "test@test.se",
+                FirstName = "Herr",
+                LastName = "Test",
+                Password = "password123"
+            },
+            new User
+            {
+                Id = Guid.Parse("ba8afb01-d0bf-470d-bbd2-01f92191a22d"),
+                Email = "testtest@test.se",
+                FirstName = "Fröken",
+                LastName = "Test",
+                Password = "password123"
+            }
         );
 
         modelBuilder.Entity<Actor>().HasData(

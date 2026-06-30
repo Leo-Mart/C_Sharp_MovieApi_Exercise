@@ -13,6 +13,8 @@ namespace MovieApi.Services
             serviceCollection.AddScoped<IMovieService, MovieService>();
             serviceCollection.AddScoped<IGenreService, GenreService>();
             serviceCollection.AddScoped<IServiceManager, ServiceManager>();
+            serviceCollection.AddScoped<ITokenService, TokenService>();
+            serviceCollection.AddScoped<IAuthService, AuthService>();
 
             return serviceCollection;
         }

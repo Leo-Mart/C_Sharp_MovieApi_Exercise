@@ -20,6 +20,7 @@ public static class DataServiceRegistration
         serviceCollection.AddScoped<IActorRepository, ActorRepository>();
         serviceCollection.AddScoped<IReviewRepository, ReviewRepository>();
         serviceCollection.AddScoped<IGenreRepository, GenreRepository>();
+        serviceCollection.AddScoped<IUserRepository, UserRepository>();
         serviceCollection.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return serviceCollection;
