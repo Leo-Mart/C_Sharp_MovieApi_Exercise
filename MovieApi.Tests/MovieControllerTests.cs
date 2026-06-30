@@ -1,10 +1,11 @@
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Logging;
 using Moq;
-using MovieApi.Controllers;
-using MovieApi.Models;
-using MovieApi.Services;
+using MovieApi.Contracts.Contracts;
+using MovieApi.Core.Models;
+using MovieApi.Presentation.Controllers;
 
 namespace MovieApi.Tests
 {
@@ -41,18 +42,21 @@ namespace MovieApi.Tests
         [Fact]
         public async Task GetById_ReturnsOkWithMovie()
         {
-            var mockService = new Mock<IMovieService>();
-            mockService.Setup(s => s
-                .GetMovieByIdAsync(Guid.Parse("e8a989ce-01cd-4b79-9994-514c46e46af7")))
-                .ReturnsAsync(new Movie
-                {
-                    Id = Guid.Parse("e8a989ce-01cd-4b79-9994-514c46e46af7"),
-                    Title = "The Lord of the Rings: Return of the King",
-                    Year = "2003",
-                    Duration = 180,
-                });
+            var mockService = new Mock<IServiceManager>();
+            var mockLogger = new Mock<ILogger<MoviesControllerv1>>();
+            ILogger<MoviesControllerv1> logger = mockLogger.Object;
+            
+            mockService.Setup(s => s.MovieService.GetMovieById(Guid.Parse("e8a989ce-01cd-4b79-9994-514c46e46af7")).Result);
 
-            var controller = new MoviesController(mockService.Object);
+            // .ReturnsAsync(new Movie
+            //     {
+            //         Id = Guid.Parse("e8a989ce-01cd-4b79-9994-514c46e46af7"),
+            //         Title = "The Lord of the Rings: Return of the King",
+            //         Year = "2003",
+            //         Duration = 180,
+            //     });                
+
+            var controller = new MoviesControllerv1(mockService.Object, logger);
 
             var result = await controller.GetMovie(Guid.Parse("e8a989ce-01cd-4b79-9994-514c46e46af7"));
 

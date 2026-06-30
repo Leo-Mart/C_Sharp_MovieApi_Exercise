@@ -1,0 +1,13 @@
+using MovieApi.Contracts.Contracts;
+
+namespace MovieApi.Services.Services
+{
+  
+  public class PaginationMetaData(int totalItemCount, int pageSize, int currentPage) : IPaginationMetaData
+  {
+    public int TotalItemCount { get; set; } = totalItemCount;
+    public int TotalPageCount { get; set; } = (int)Math.Ceiling(totalItemCount / (double)pageSize);
+    public int PageSize { get; set; } = pageSize;
+    public int CurrentPage { get; set; } = currentPage;
+  }
+}

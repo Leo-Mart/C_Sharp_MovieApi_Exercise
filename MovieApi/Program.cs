@@ -2,9 +2,14 @@
 using Scalar.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using MovieApi.Interfaces;
-using MovieApi.Services;
 using Serilog;
+using MovieApi.Data;
+using MovieApi.Services;
+using MovieApi.MIddleware;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 
 namespace MovieApi;
 
@@ -17,12 +22,46 @@ public class Program
             .WriteTo.Console()
             .CreateLogger();
         var builder = WebApplication.CreateBuilder(args);
-        builder.Services.AddDbContext<MovieApiDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("MovieApiDbContext") ?? throw new InvalidOperationException("Connection string 'MovieApiDbContext' not found.")));
-
         builder.Host.UseSerilog();
 
+        builder.Services.AddSwaggerGen(options =>
+        {
+            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+            {
+                Name = "Authorization",
+                Type = SecuritySchemeType.Http,
+                Scheme = "Bearer",
+                BearerFormat = "JWT",
+                In = ParameterLocation.Header,
+                Description = "JWT-1234567890abcdefghijklmnopqrstuvxz"
+            });
+            options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
+            });
+        });
+
         // Add services to the container.
+        string connString = builder.Configuration.GetConnectionString("MovieApiDbContext");
+        builder.Services.AddDataServices(connString);
+        builder.Services.AddServices();
+
+        var jwtSettings = builder.Configuration.GetSection("JwtSettings");
+        var key = Encoding.UTF8.GetBytes(jwtSettings["Secret"]!);
+
+        builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+        {
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidIssuer = jwtSettings["Issuer"],
+                ValidAudience = jwtSettings["Audience"],
+                IssuerSigningKey = new SymmetricSecurityKey(key)
+            };
+        });
+        builder.Services.AddAuthorization();
 
         builder.Services.AddControllers().AddNewtonsoftJson(options =>
         {
@@ -36,8 +75,8 @@ public class Program
         })
         .AddMvc()
         .AddOpenApi();
-        builder.Services.AddScoped<IMovieApiDbContext, MovieApiDbContext>();
-        builder.Services.AddScoped<IMovieService, MovieService>();
+
+        builder.Services.AddProblemDetails();
 
         var app = builder.Build();
 
@@ -45,6 +84,10 @@ public class Program
         if (app.Environment.IsDevelopment())
         {
             app.MapOpenApi().WithDocumentPerVersion();
+
+            app.UseSwagger();
+            app.UseSwaggerUI();
+
             app.MapScalarApiReference(options =>
             {
                 var descriptions = app.DescribeApiVersions();
@@ -56,8 +99,12 @@ public class Program
                     options.AddDocument(description.GroupName, description.GroupName, isDefault: isDefault);
                 }
             });
+            app.UseDeveloperExceptionPage();
         }
 
+        app.UseMiddleware<ExceptionHandlingMiddleware>();
+        app.UseExceptionHandler();
+        app.UseStatusCodePages();
         app.UseHttpsRedirection();
         app.UseAuthorization();
         app.MapControllers();
