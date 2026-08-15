@@ -15,7 +15,9 @@ namespace MovieApi.Services
             var movieToSave = movie.ToMovieFromCreateDto();
             foreach (var actorId in movie.ActorIds)
             {
-                var actor = await _context.Actors.Where(a => a.Id == Guid.Parse(actorId)).FirstOrDefaultAsync();
+                var actor = await _context
+                    .Actors.Where(a => a.Id == Guid.Parse(actorId))
+                    .FirstOrDefaultAsync();
                 if (actor == null)
                 {
                     return null;
@@ -26,7 +28,9 @@ namespace MovieApi.Services
 
             foreach (var genreId in movie.GenreIds)
             {
-                var genre = await _context.Genres.Where(g => g.Id == Guid.Parse(genreId)).FirstOrDefaultAsync();
+                var genre = await _context
+                    .Genres.Where(g => g.Id == Guid.Parse(genreId))
+                    .FirstOrDefaultAsync();
 
                 if (genre == null)
                 {
@@ -74,14 +78,14 @@ namespace MovieApi.Services
 
         public async Task<MovieDetailDto?> GetMovieDetailsAsync(Guid id)
         {
-            var movieWithDetails = await _context.Movie
-                    .Include(r => r.Reviews)
-                    .Include(a => a.Actors)
-                    .Include(g => g.Genres)
-                    .Include(r => r.Reviews)
-                    .Include(m => m.MovieDetails)
-                    .Where(m => m.Id == id)
-                    .FirstOrDefaultAsync();
+            var movieWithDetails = await _context
+                .Movie.Include(r => r.Reviews)
+                .Include(a => a.Actors)
+                .Include(g => g.Genres)
+                .Include(r => r.Reviews)
+                .Include(m => m.MovieDetails)
+                .Where(m => m.Id == id)
+                .FirstOrDefaultAsync();
 
             if (movieWithDetails == null)
             {

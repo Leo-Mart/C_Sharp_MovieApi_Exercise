@@ -1,8 +1,6 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using MovieApi.DTOs;
-using MovieApi.Mappers;
 using MovieApi.Models;
 using MovieApi.Services;
 
@@ -11,7 +9,8 @@ namespace MovieApi.Controllers
     [Route("api/movies")]
     [ApiController]
     [ApiVersion("1.0")]
-    public class MoviesControllerv1(IMovieService service, ILogger<MoviesControllerv1> logger) : ControllerBase
+    public class MoviesControllerv1(IMovieService service, ILogger<MoviesControllerv1> logger)
+        : ControllerBase
     {
         private readonly IMovieService _service = service;
         private readonly ILogger _logger = logger;
@@ -20,7 +19,6 @@ namespace MovieApi.Controllers
         public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovie()
         {
             var movies = await _service.GetAllMovies();
-
 
             return Ok(movies);
         }
@@ -69,7 +67,7 @@ namespace MovieApi.Controllers
                 return NotFound();
             }
 
-            return CreatedAtAction("GetMovie", new { id = savedMovie.Id }, movie);
+            return CreatedAtAction("GetMovie", new { id = savedMovie.Id }, savedMovie);
         }
 
         [HttpDelete("{id}")]
@@ -87,8 +85,9 @@ namespace MovieApi.Controllers
     public class MoviesControllerv2(IMovieService service) : ControllerBase
     {
         private readonly IMovieService _service = service;
+
         // <summary>
-        // 
+        //
         // </summary>
         // <returns>All the movies currently in the database.</returns>
         // <response code="200">Returns the requested movies.</response>
@@ -112,7 +111,9 @@ namespace MovieApi.Controllers
             if (!string.IsNullOrWhiteSpace(searchQuery))
             {
                 searchQuery = searchQuery.Trim();
-                collection = collection.Where(m => m.Title.ToLower().Contains(searchQuery.ToLower()));
+                collection = collection.Where(m =>
+                    m.Title.ToLower().Contains(searchQuery.ToLower())
+                );
             }
 
             if (collection == null)
@@ -122,6 +123,5 @@ namespace MovieApi.Controllers
 
             return Ok(collection);
         }
-
     }
 }
