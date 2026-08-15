@@ -24,11 +24,12 @@ namespace MovieApi.Controllers
             {
                 return NotFound("Could not find movie");
             }
+            // review.MovieId = movie.Id;
             await _context.Reviews.AddAsync(review);
             movie.Reviews.Add(review);
             await _context.SaveChangesAsync();
             return review;
-        } 
+        }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteReview(Guid id)

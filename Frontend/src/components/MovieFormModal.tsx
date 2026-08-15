@@ -60,7 +60,7 @@ const MovieFormModal = ({
           />
         </label>
         <label
-          htmlFor="duration"
+          htmlFor="genre"
           className="block overflow-hidden shadow-sm bg-nord3 rounded-lg p-2"
         >
           <span className="text-xs font-medium">Select a Genre</span>

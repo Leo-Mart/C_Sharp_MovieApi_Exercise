@@ -70,7 +70,7 @@ const MovieFormModal = ({
             type="submit"
             className="bg-nord14 grow hover:cursor-pointer hover:bg-nord15 p-2 rounded-lg"
           >
-            Add movie
+            Update movie
           </button>
           <button
             onClick={onClose}
