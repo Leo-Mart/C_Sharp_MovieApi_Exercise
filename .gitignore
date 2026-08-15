@@ -1,6 +1,6 @@
-MovieApi/obj/
-MovieApi/bin/
-MovieApi.Tests/obj/
-MovieApi.Tests/bin/
+Backend/MovieApi/obj/
+Backend/MovieApi/bin/
+Backend/MovieApi.Tests/obj/
+Backend/MovieApi.Tests/bin/
 tests.json
 .vscode/
