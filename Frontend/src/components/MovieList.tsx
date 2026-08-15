@@ -1,9 +1,14 @@
 import { useEffect, useState, type SubmitEventHandler } from "react";
-import { type CreateMoviePayload, type Movie } from "../../types/movie.ts";
+import {
+  type CreateMoviePayload,
+  type Movie,
+  type UpdateMoviePayload,
+} from "../../types/movie.ts";
 import { type Genre } from "../../types/genre.ts";
 import MovieCard from "./MovieCard.tsx";
 import { createPortal } from "react-dom";
 import MovieFormModal from "./MovieFormModal.tsx";
+import UpdateMovieFormModal from "./UpdateMovieFormModal.tsx";
 
 const initalMovies: Movie[] = [
   {
@@ -18,6 +23,9 @@ const MovieList = () => {
   const [movies, setMovies] = useState<Movie[]>(initalMovies);
   const [genres, setGenres] = useState<Genre[]>();
   const [showModal, setShowModal] = useState(false);
+
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [movieToUpdate, setMovieToUpdate] = useState<Movie>();
 
   useEffect(() => {
     const fetchMovies = async () => {
@@ -141,15 +149,68 @@ const MovieList = () => {
     }
   };
 
-  const handleUpdateMovie = (id: string) => {
-    console.log("update movie");
-    const movieToUpdate = movies.filter((movie) => movie.id === id);
-    console.log(movieToUpdate);
-    console.log(id);
+  const handleUpdateSubmit: SubmitEventHandler<HTMLFormElement> = async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+
+    const payload: UpdateMoviePayload = {
+      title: formData.get("title")!.toString(),
+      year: formData.get("year")!.toString(),
+      duration: +formData.get("duration")!.toString(),
+    };
+
+    try {
+      const resp = await fetch(
+        `api/movies/${movieToUpdate?.id}?api-version=1.0`,
+        {
+          method: "PUT",
+          headers: {
+            "content-type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        },
+      );
+
+      if (!resp.ok) {
+        throw new Error(await resp.text());
+      }
+
+      for (const key of formData.keys()) {
+        formData.delete(key);
+      }
+
+      setMovies(
+        movies.map((movie) => {
+          if (movie.id === movieToUpdate!.id) {
+            return { ...movie, ...payload };
+          } else {
+            return movie;
+          }
+        }),
+      );
+
+      setShowEditModal(false);
+      setMovieToUpdate(undefined);
+    } catch (error) {
+      if (error instanceof Error) {
+        console.error(error.message);
+      }
+    }
+  };
+
+  const handleUpdateForm = (id: string) => {
+    const movieToUpdate = movies.find((movie) => movie.id === id);
+    if (movieToUpdate === undefined) {
+      return;
+    }
+    setMovieToUpdate(movieToUpdate);
+
+    setShowEditModal(true);
   };
   const movieList = movies.map((movie) => (
     <MovieCard
-      onUpdate={() => handleUpdateMovie(movie.id)}
+      onUpdate={() => handleUpdateForm(movie.id)}
       onDelete={() => deleteMovie(movie.id)}
       movie={movie}
       key={movie.id}
@@ -173,6 +234,15 @@ const MovieList = () => {
             genres={genres!}
             handleSubmit={handleSubmit}
             onClose={() => setShowModal(false)}
+          />,
+          document.body,
+        )}
+      {showEditModal &&
+        createPortal(
+          <UpdateMovieFormModal
+            onClose={() => setShowEditModal(false)}
+            movie={movieToUpdate!}
+            handleSubmit={handleUpdateSubmit}
           />,
           document.body,
         )}

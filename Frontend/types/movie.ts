@@ -17,3 +17,9 @@ export type CreateMoviePayload = {
     budget: number;
   };
 };
+
+export type UpdateMoviePayload = {
+  title: string;
+  year: string;
+  duration: number;
+};
