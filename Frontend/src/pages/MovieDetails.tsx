@@ -1,6 +1,6 @@
 import { useEffect, useState, type SubmitEventHandler } from "react";
 import { useParams } from "react-router";
-import type { MovieWithDetails, Review } from "../../types/movie";
+import type { Actor, MovieWithDetails, Review } from "../../types/movie";
 import Divider from "../components/Divider";
 
 type ReviewPayload = {
@@ -12,6 +12,7 @@ type ReviewPayload = {
 const MovieDetails = () => {
   const params = useParams();
   const [movie, setMovie] = useState<MovieWithDetails>();
+  const [actors, setActors] = useState<Actor[]>();
   const [hovered, setHovered] = useState<number | null>(null);
   const [score, setScore] = useState<number>(0);
 
@@ -40,6 +41,27 @@ const MovieDetails = () => {
       }
     };
 
+    const getActors = async () => {
+      try {
+        const resp = await fetch("/api/actors?api-version=1.0", {
+          method: "GET",
+          headers: {
+            "content-type": "application/json",
+          },
+        });
+
+        if (!resp.ok) {
+          throw new Error(await resp.text());
+        }
+        setActors(await resp.json());
+      } catch (error) {
+        if (error instanceof Error) {
+          console.error(error.message);
+        }
+      }
+    };
+
+    getActors();
     getMovieDetails();
   }, [params.id]);
 
@@ -48,6 +70,12 @@ const MovieDetails = () => {
       <span>{actor.name}</span>
       <span>{actor.birthYear}</span>
     </li>
+  ));
+
+  const actorAddList = actors?.map((actor) => (
+    <option className="p-2" key={actor.id} value={actor.id}>
+      {actor.name}
+    </option>
   ));
 
   const reviewList = movie?.reviews.map((review) => (
@@ -96,6 +124,52 @@ const MovieDetails = () => {
       });
 
       setScore(0);
+    } catch (error) {
+      if (error instanceof Error) {
+        console.error(error.message);
+      }
+    }
+  };
+
+  const handleActorSubmit: SubmitEventHandler<HTMLFormElement> = async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+
+    const actorId = formData.get("actor")?.toString();
+
+    console.log(formData);
+    const payload = {
+      movieId: params.id,
+      actorId: actorId,
+    };
+
+    try {
+      const resp = await fetch(
+        `/api/movies/${params.id}/actors/${actorId}?api-version=1.0`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        },
+      );
+
+      if (!resp.ok) {
+        throw new Error(await resp.text());
+      }
+
+      for (const key of formData.keys()) {
+        formData.delete(key);
+      }
+
+      const savedActor = actors?.find((actor) => actor.id === actorId);
+
+      setMovie({
+        ...movie!,
+        actors: [...movie!.actors, savedActor!],
+      });
     } catch (error) {
       if (error instanceof Error) {
         console.error(error.message);
@@ -209,6 +283,27 @@ const MovieDetails = () => {
           Leave review
         </button>
       </form>
+
+      <div className="flex flex-col text-nord-fg-text-primary mt-2">
+        <h3 className="text-xl font-bold mb-2">Add an actor!</h3>
+        <form onSubmit={handleActorSubmit} className="flex flex-col  gap-2">
+          <label
+            htmlFor="actor"
+            className="block overflow-hidden shadow-sm bg-nord3 rounded-lg p-2"
+          >
+            <span className="text-xs font-medium">Choose an actor</span>
+            <select className="p-2" name="actor">
+              {actorAddList}
+            </select>
+          </label>
+          <button
+            type="submit"
+            className="bg-nord14 grow hover:cursor-pointer hover:bg-nord15 p-2 rounded-lg"
+          >
+            Add actor
+          </button>
+        </form>
+      </div>
     </>
   );
 };
