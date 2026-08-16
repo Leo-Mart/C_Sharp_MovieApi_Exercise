@@ -59,9 +59,31 @@ namespace MovieApi.Services
             return movie;
         }
 
-        public async Task<IEnumerable<MovieDto>> GetAllMovies()
+        public async Task<IEnumerable<MovieDto>> GetAllMovies(string? searchQuery, string? genre)
         {
-            return await _context.Movie.Select(m => m.ToDtoFromMovie()).ToListAsync();
+            var collection = _context.Movie as IQueryable<Movie>;
+
+            if (!string.IsNullOrWhiteSpace(searchQuery))
+            {
+                searchQuery = searchQuery.Trim();
+
+                collection = collection.Where(m =>
+                    m.Title.ToLower().Contains(searchQuery.ToLower())
+                );
+            }
+
+            if (!string.IsNullOrWhiteSpace(genre))
+            {
+                searchQuery = genre.Trim();
+
+                collection = collection.Where(m =>
+                    m.Genres.Any(g => g.Name.ToLower() == genre.ToLower())
+                );
+            }
+
+            var collectionToReturn = await collection.Select(m => m.ToDtoFromMovie()).ToListAsync();
+
+            return collectionToReturn;
         }
 
         public async Task<Movie?> GetMovieByIdAsync(Guid id)

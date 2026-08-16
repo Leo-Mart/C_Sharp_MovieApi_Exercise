@@ -16,9 +16,12 @@ namespace MovieApi.Controllers
         private readonly ILogger _logger = logger;
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovie()
+        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
+            [FromQuery] string? searchQuery,
+            [FromQuery] string? genre
+        )
         {
-            var movies = await _service.GetAllMovies();
+            var movies = await _service.GetAllMovies(searchQuery, genre);
 
             return Ok(movies);
         }
@@ -99,9 +102,12 @@ namespace MovieApi.Controllers
         /// <response code="200">Returns a list of all the movies in the database, with only the movies that contain the passed in query, if passed in.</response>
         /// <response code="404">If no movies where found, or now movies where found matching the search query</response>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(string? searchQuery)
+        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
+            string? searchQuery,
+            string? genre
+        )
         {
-            var collection = await _service.GetAllMovies();
+            var collection = await _service.GetAllMovies(searchQuery, genre);
 
             if (collection == null)
             {

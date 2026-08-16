@@ -15,14 +15,14 @@ const MovieCard = ({ movie, onUpdate, onDelete }: MovieCardProps) => {
         <button
           type="button"
           onClick={() => onDelete(movie.id)}
-          className="h-1/2 my-auto bg-nord11 hover:cursor-pointer hover:bg-nord12 p-2 rounded-lg"
+          className="text-nord-bg-dark h-1/2 my-auto bg-nord11 hover:cursor-pointer hover:bg-nord12 p-2 rounded-lg"
         >
           Remove
         </button>
         <button
           type="button"
           onClick={() => onUpdate(movie.id)}
-          className="h-1/2 my-auto bg-nord10 hover:cursor-pointer hover:bg-nord9 p-2 rounded-lg"
+          className="text-nord-bg-dark h-1/2 my-auto bg-nord10 hover:cursor-pointer hover:bg-nord9 p-2 rounded-lg"
         >
           Edit
         </button>
