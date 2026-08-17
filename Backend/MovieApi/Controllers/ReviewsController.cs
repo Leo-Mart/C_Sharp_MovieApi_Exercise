@@ -19,7 +19,7 @@ namespace MovieApi.Controllers
         [HttpPost("/api/movies/{movieId}/reviews")]
         public async Task<ActionResult<Review>> PostReview(Guid movieId, Review review)
         {
-            var movie = await _context.Movie.FindAsync(movieId);
+            var movie = await _context.Movies.FindAsync(movieId);
             if (movie == null)
             {
                 return NotFound("Could not find movie");

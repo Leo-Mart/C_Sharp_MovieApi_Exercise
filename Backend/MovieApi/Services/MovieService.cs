@@ -39,7 +39,7 @@ namespace MovieApi.Services
                 movieToSave.Genres.Add(genre);
             }
             await _context.MovieDetails.AddAsync(movieToSave.MovieDetails);
-            await _context.Movie.AddAsync(movieToSave);
+            await _context.Movies.AddAsync(movieToSave);
             await _context.SaveChangesAsync();
 
             return movieToSave;
@@ -47,13 +47,13 @@ namespace MovieApi.Services
 
         public async Task<Movie?> DeleteMovieAsync(Guid id)
         {
-            var movie = await _context.Movie.FindAsync(id);
+            var movie = await _context.Movies.FindAsync(id);
             if (movie == null)
             {
                 return null;
             }
 
-            _context.Movie.Remove(movie);
+            _context.Movies.Remove(movie);
             await _context.SaveChangesAsync();
 
             return movie;
@@ -61,7 +61,7 @@ namespace MovieApi.Services
 
         public async Task<IEnumerable<MovieDto>> GetAllMovies(string? searchQuery, string? genre)
         {
-            var collection = _context.Movie as IQueryable<Movie>;
+            var collection = _context.Movies as IQueryable<Movie>;
 
             if (!string.IsNullOrWhiteSpace(searchQuery))
             {
@@ -88,7 +88,7 @@ namespace MovieApi.Services
 
         public async Task<Movie?> GetMovieByIdAsync(Guid id)
         {
-            var movie = await _context.Movie.FindAsync(id);
+            var movie = await _context.Movies.FindAsync(id);
 
             if (movie == null)
             {
@@ -101,7 +101,7 @@ namespace MovieApi.Services
         public async Task<MovieDetailDto?> GetMovieDetailsAsync(Guid id)
         {
             var movieWithDetails = await _context
-                .Movie.Include(r => r.Reviews)
+                .Movies.Include(r => r.Reviews)
                 .Include(a => a.Actors)
                 .Include(g => g.Genres)
                 .Include(r => r.Reviews)
@@ -119,7 +119,7 @@ namespace MovieApi.Services
 
         public async Task<Movie?> UpdateMovieAsync(Guid id, MovieUpdateDto movie)
         {
-            var movieFromDb = await _context.Movie.FirstOrDefaultAsync(a => a.Id == id);
+            var movieFromDb = await _context.Movies.FirstOrDefaultAsync(a => a.Id == id);
 
             if (movieFromDb == null)
             {

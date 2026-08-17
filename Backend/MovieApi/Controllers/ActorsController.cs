@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.DTOs;
@@ -39,13 +38,13 @@ namespace MovieApi.Controllers
             await _context.Actors.AddAsync(actorToSave);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction("GetActor", new { id = actorToSave.Id}, actor);
+            return CreatedAtAction("GetActor", new { id = actorToSave.Id }, actor);
         }
 
         [HttpPost("/api/movies/{movieId}/actors/{actorId}")]
         public async Task<ActionResult<Movie>> AddActorToMovie(Guid movieId, Guid actorId)
         {
-            var movie = await _context.Movie.FindAsync(movieId);
+            var movie = await _context.Movies.FindAsync(movieId);
 
             if (movie == null)
             {

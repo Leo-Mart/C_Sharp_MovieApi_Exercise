@@ -47,6 +47,7 @@ public class Program
         builder.Services.AddScoped<IMovieApiDbContext, MovieApiDbContext>();
         builder.Services.AddScoped<IMovieService, MovieService>();
         builder.Services.AddScoped<IGenreService, GenreService>();
+        builder.Services.AddScoped<IReportsService, ReportsService>();
 
         var app = builder.Build();
 
