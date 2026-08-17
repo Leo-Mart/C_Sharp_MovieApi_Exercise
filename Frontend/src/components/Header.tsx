@@ -21,6 +21,9 @@ const Header = () => {
                 <Link to="/">Home</Link>
               </li>
               <li className="hover:bg-nord10/30 hover:backdrop-blur-lg hover:cursor-pointer rounded-lg  p-2 h-full">
+                <Link to="/dashboard">Dasboard</Link>
+              </li>
+              <li className="hover:bg-nord10/30 hover:backdrop-blur-lg hover:cursor-pointer rounded-lg  p-2 h-full">
                 <Link to="about">About</Link>
               </li>
             </ul>
